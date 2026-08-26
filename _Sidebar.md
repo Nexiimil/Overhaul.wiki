@@ -2,6 +2,7 @@
 
 **Setup**
 - [Getting Started](Getting-Started)
+- [Commands & Game Rules](Commands)
 - [Configuration](Configuration)
 - [Config Reference](Config-Reference)
 

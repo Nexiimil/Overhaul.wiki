@@ -207,6 +207,32 @@ purpose — it is topped up while you are over the limit and fades once you are 
 | `preventTargeting` | boolean | `true` | Teams also refuse to target each other |
 | `members` | map of team → list of entity ids | 4 teams | Faction membership |
 
+### `hordes`
+
+A faction that comes looking for a player on a bad night. Requires `teams.enabled`. See
+**[Mob Module § Hordes](Mob-Module#hordes)** for how the trigger and assembly work.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn hordes off |
+| `requiresNight` | boolean | `true` | Only form after dark. Dimensions with no day cycle always count as dark |
+| `minLocalDifficulty` | float | `2.5` | Local difficulty a chunk must reach. Ceilings are 1.5 Easy, 4.0 Normal, 6.75 Hard |
+| `teamsByDimension` | map of dimension id → team | overworld, nether, ender | Which faction forms a horde in which dimension. A dimension with no entry never forms one |
+| `minSize` | int | `4` | Smallest horde |
+| `maxSize` | int | `12` | Largest horde |
+| `sizePerDifficulty` | float | `1.5` | Extra members per point of local difficulty above the threshold |
+| `recruitRadius` | int | `40` | How far out existing teammates are gathered from |
+| `spawnRadiusMin` | int | `12` | Nearest a spawned member may appear |
+| `spawnRadiusMax` | int | `28` | Furthest a spawned member may appear |
+| `requireDarkSpawn` | boolean | `true` | Only spawn where a hostile mob could normally stand in the dark |
+| `checkIntervalTicks` | int | `200` | How often a player is considered for a horde |
+| `chancePerCheck` | float | `0.05` | Chance a qualifying player actually gets one on a given check |
+| `cooldownTicks` | int | `24000` | Quiet spell after a horde ends, per player |
+| `leashRadius` | double | `96.0` | How far a horde will follow before losing interest |
+| `despawnGraceTicks` | int | `600` | How long every member must be beyond that radius for it to break up |
+| `announce` | boolean | `true` | A sound and an action-bar message when one forms |
+| `bossBar` | boolean | `true` | A bar tracking how many of the horde are left |
+
 ### `zombies`
 
 | Key | Type | Default | Meaning |

@@ -43,6 +43,126 @@ always did.
 
 ---
 
+## Hordes
+
+On a bad night, a faction comes looking for you.
+
+A horde is a group drawn from **one team**, all targeting the same player. Because they share a
+faction they cannot defuse themselves on the way over — what sets out is what arrives. That is the
+payoff for the teams system rather than a separate feature bolted next to it.
+
+### What triggers one
+
+All of these must hold, and then it is a roll:
+
+| | |
+| --- | --- |
+| **After dark** | A dimension with no day cycle counts as permanently dark, so the Nether and End always qualify |
+| **Elevated local difficulty** | The chunk must be at `minLocalDifficulty` or above — see below |
+| **A team for the dimension** | `teamsByDimension` must name one, or nothing forms |
+| **Off cooldown** | One horde per player per `cooldownTicks`, a full day by default |
+| **Not creative or spectator** | |
+
+Local difficulty is vanilla's own number, and it rises with **world age, how long the chunk has been
+lived in, and the moon**. So the trigger is not "somewhere dangerous" but "somewhere you have
+settled": the base you have spent months of nights in is what eventually draws one, and a player who
+just spawned is left alone without needing a rule that says so.
+
+### Where the threshold sits
+
+Vanilla computes local difficulty as
+`difficultyId × (0.75 + worldAge + chunkInhabitedTime + moon)`, which gives each setting a different
+range:
+
+| Setting | Fresh chunk, new world | Ceiling |
+| --- | --- | --- |
+| Peaceful | 0 | 0 |
+| Easy | 1.5 | **1.5** |
+| Normal | 1.5 | **4.0** |
+| Hard | 2.25 | **6.75** |
+
+The default threshold of **2.5** sits above Easy's ceiling on purpose — hordes are something the
+harder settings opt into. On Normal it wants a world some way in and a chunk that has been lived in;
+on Hard it comes into reach early.
+
+Raise it toward 4 to make hordes rare, or drop it below 1.5 to have them on any setting.
+
+### How one is assembled
+
+**Teammates already loaded nearby are gathered first**, then the shortfall is spawned into the dark
+around you. A horde should make an already-dangerous area worse rather than doubling the mob count,
+and recruiting first is what makes one feel like the night closing in rather than a group
+materialising out of it.
+
+Size scales with how far local difficulty is past the threshold:
+
+```
+size = clamp(minSize + (localDifficulty - minLocalDifficulty) × sizePerDifficulty, minSize, maxSize)
+```
+
+Spawned members appear in a ring `spawnRadiusMin`–`spawnRadiusMax` blocks out, on solid ground, in
+loaded chunks, and in the dark if `requireDarkSpawn` is on. **Only hostile members of the team are
+spawned** — a faction lists everything that shares its allegiance, including striders and happy
+ghasts, and those are fine as teammates but absurd as a horde.
+
+If nothing can be gathered and nowhere can be spawned into — a well-lit base, say — no horde forms,
+and that player is left alone for a minute rather than re-rolled every check.
+
+### How one ends
+
+Members are **retargeted on every check**, which is what keeps a horde together: vanilla goals drop
+a target the moment it goes out of sight, and without it the group would dissolve back into ordinary
+wandering mobs the first time you broke line of sight.
+
+It ends when the last member is dead, or when **every** member has been beyond `leashRadius` for
+`despawnGraceTicks` — so outrunning the fast half of a horde is not the same as escaping it. Dying,
+logging out or changing dimension also ends it; the mobs stay where they are and go back to normal.
+
+Nothing about a horde is saved. It is a fact about some mobs' current target, not a thing in the
+world, so a restart simply ends it and leaves the mobs behind.
+
+### Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `enabled` | `true` | Turn hordes off. Also requires `teams.enabled` |
+| `requiresNight` | `true` | Only form after dark |
+| `minLocalDifficulty` | `2.5` | Threshold described above |
+| `teamsByDimension` | overworld / nether / ender | Which faction forms a horde in which dimension |
+| `minSize` | `4` | Smallest horde |
+| `maxSize` | `12` | Largest horde |
+| `sizePerDifficulty` | `1.5` | Extra members per point of difficulty above the threshold |
+| `recruitRadius` | `40` | How far out teammates are gathered from |
+| `spawnRadiusMin` | `12` | Nearest a topped-up member may appear |
+| `spawnRadiusMax` | `28` | Furthest a topped-up member may appear |
+| `requireDarkSpawn` | `true` | Only spawn where a hostile mob could normally stand |
+| `checkIntervalTicks` | `200` | How often a player is considered |
+| `chancePerCheck` | `0.05` | Chance a qualifying player actually gets one |
+| `cooldownTicks` | `24000` | Quiet spell after one ends — a full day by default |
+| `leashRadius` | `96.0` | How far a horde will follow |
+| `despawnGraceTicks` | `600` | How long you must stay clear for it to break up |
+| `announce` | `true` | A sound and a message when one forms |
+| `bossBar` | `true` | A bar tracking how many are left |
+
+**Hordes require `teams.enabled`.** A horde with no faction behind it would turn on itself on the
+way over, so the module does not start them without it.
+
+### Testing one without waiting a month
+
+Both trigger inputs can be set directly — see **[Commands](Commands)**:
+
+```
+overhaul difficulty set 4
+overhaul moon full_moon
+```
+
+Dropping `chancePerCheck` to `1.0` in the config as well means the next check forms one immediately.
+
+The `illager` team is deliberately absent from `teamsByDimension`: vanilla already has its own
+arrival for those, and a second one would step on it. Add it if you want it.
+
+---
+
 ## Zombies
 
 | Option | Default | What it does |
