@@ -1,0 +1,270 @@
+# Config Reference
+
+Every option in every file, with its default. For how the config system works and what a recipe
+object looks like, see **[Configuration](Configuration)**.
+
+All files live in `config/overhaul/` and are read **at startup only**.
+
+Any key you leave out keeps its default, so a config file only ever needs to contain the things you
+actually changed — though with `rewriteConfigsOnLoad` on, Overhaul will fill the rest back in.
+
+---
+
+## `overhaul.json`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `modules` | map of string → boolean | all `true` | Which modules are enabled: `tasty`, `backpack`, `magical`, `mob` |
+| `rewriteConfigsOnLoad` | boolean | `true` | Rewrite every config file after loading, filling in options added by a mod update |
+
+---
+
+## `tasty.json`
+
+### `foods` — map of item path → entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register this item at all |
+| `edible` | boolean | `true` | `false` makes it a plain crafting ingredient, like flour |
+| `nutrition` | int | `2` | Hunger restored |
+| `saturationModifier` | float | `0.3` | Vanilla saturation modifier; absolute saturation is `nutrition × this × 2` |
+| `alwaysEdible` | boolean | `false` | Edible on a full hunger bar |
+| `eatSeconds` | float | `1.6` | How long eating takes |
+| `drink` | boolean | `false` | Use the drinking animation and sound instead |
+| `stackSize` | int | `64` | Max stack |
+| `usingConvertsTo` | string | `""` | Item left behind after eating, e.g. `minecraft:bowl` |
+| `effects` | list of effect | `[]` | Effects applied when this item is eaten **on its own** |
+| `recipes` | map of name → recipe | `{}` | Recipes producing this item |
+
+### `crops` — map of crop name → entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register the crop block and its seed |
+| `produce` | string | `""` | Item path of the produce dropped at full growth |
+| `bonusDropsMax` | int | `2` | Extra produce dropped at full growth, on top of the guaranteed one |
+| `seedRecipes` | map of name → recipe | `{}` | Recipes producing the seed item |
+
+### `meals` — map of meal name → entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register this meal |
+| `base` | string | `minecraft:bowl` | Container item, always consumed when crafting |
+| `minIngredients` | int | `2` | Fewest ingredients accepted |
+| `maxIngredients` | int | `4` | Most ingredients accepted |
+| `requiresCookedIngredients` | boolean | `false` | Only **cooked** or **golden** quality ingredients count |
+| `baseCountsAsIngredient` | boolean | `false` | The base also contributes its own flavour |
+| `allowedIngredients` | list of string | `[]` | Restricts what may go in. Item ids, or tags with a leading `#`. Empty means anything |
+| `nutritionPerIngredient` | int | `1` | Flat nutrition added per ingredient |
+| `ingredientNutritionScale` | float | `0.5` | Fraction of each ingredient's own nutrition that carries into the meal |
+| `saturationBonus` | float | `1.0` | Flat saturation added on top |
+| `effectDurationScale` | float | `1.0` | Multiplies the duration of every effect contributed |
+| `convertsTo` | string | `minecraft:bowl` | Item returned **after eating**. Empty for none |
+| `eatSeconds` | float | `1.6` | How long eating takes |
+| `stackSize` | int | `16` | Max stack |
+
+### `flavours` — map of family name → entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `effect` | string | `minecraft:speed` | The family's signature effect |
+| `baseDuration` | int | `300` | Duration in ticks at **raw** quality |
+| `amplifier` | int | `0` | Base amplifier level |
+
+### `ingredients` and `flavourTags` — map of item id (or tag) → flavouring
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `family` | string | `""` | Which family this belongs to |
+| `quality` | string | `raw` | One of `raw`, `cooked`, `golden` |
+
+`ingredients` is checked first; `flavourTags` is the fallback for anything not named there.
+
+### `quality`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `raw` | float | `1.0` | Duration multiplier for raw ingredients |
+| `cooked` | float | `2.0` | Duration multiplier for cooked ingredients |
+| `golden` | float | `3.0` | Duration multiplier for golden ingredients |
+| `goldenAmplifierBonus` | int | `1` | Extra amplifier levels a golden ingredient grants |
+
+### `ingredientEffects` — map of item id → list of effect
+
+Explicit per-item effects that **bypass the family rules entirely**. Anything listed here wins over
+its family. Reserved for ingredients whose behaviour is the point.
+
+### `mealTuning`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `maxNutrition` | int | `20` | Cap on a meal's nutrition |
+| `maxSaturation` | float | `20.0` | Cap on a meal's saturation |
+| `diminishingRepeats` | float | `0.5` | Each repeat of an ingredient contributes this fraction of the previous one |
+| `maxEffectDuration` | int | `6000` | Longest any single meal effect may last, in ticks |
+| `varietyBonusThreshold` | int | `4` | Distinct ingredients needed for the extra amplifier level |
+| `varietyBonusEnabled` | boolean | `true` | Turn the variety bonus off |
+| `showTooltip` | boolean | `true` | Show the ingredient list and resulting effects on the meal tooltip |
+
+### The effect object
+
+Used by `foods[].effects` and `ingredientEffects`.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `effect` | string | `minecraft:speed` | Effect id |
+| `duration` | int | `200` | Ticks |
+| `amplifier` | int | `0` | Level, zero-indexed — `0` is level I |
+| `chance` | float | `1.0` | Probability it applies |
+
+---
+
+## `backpack.json`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `allowNesting` | boolean | `false` | Whether a backpack may hold another backpack |
+| `openWithKeybind` | boolean | `true` | Honour the **B** keybind |
+
+### `tiers` — map of item path → entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register this tier |
+| `rows` | int | `1` | Rows of nine slots. **Must be 1–6** — backpacks reuse the vanilla chest screens |
+| `fireResistant` | boolean | `false` | Survives lava and fire |
+| `upgradeFrom` | string | `""` | Item id of the tier this upgrades from. Empty means crafted from scratch |
+| `upgradeMaterial` | string | `""` | Item the smithing table consumes to perform the upgrade |
+| `recipes` | map of name → recipe | `{}` | Direct crafting recipes, usually only for the base tier |
+
+Tier order is the order of the map.
+
+### `upgradeTemplate`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register the template. Disabling it also disables every smithing upgrade |
+| `lootTables` | list of string | 13 tables | Loot tables the template can appear in |
+| `lootChance` | float | `0.2` | Chance for it to appear in each of those chests |
+| `recipes` | map of name → recipe | duplicate + reverse | Recipes involving the template |
+
+### `overburden`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn overburdening off |
+| `maxCarried` | int | `3` | Bags carried before it starts to weigh on you |
+| `weighBySize` | boolean | `false` | Count rows rather than bags, so a netherite bag weighs six |
+| `ignoreEmpty` | boolean | `true` | Empty bags do not count |
+| `amplifierPerExtra` | int | `1` | Levels added per bag past the limit |
+| `maxAmplifier` | int | `3` | Ceiling on that escalation |
+| `showParticles` | boolean | `false` | Effect particles |
+| `checkIntervalTicks` | int | `20` | How often the check runs; effects are refreshed for three times this long |
+| `effects` | list of burden effect | Slowness, Mining Fatigue | What being overburdened does |
+
+A burden effect is `{ "effect": "minecraft:slowness", "amplifier": 0 }`. There is no duration on
+purpose — it is topped up while you are over the limit and fades once you are not.
+
+---
+
+## `magical.json`
+
+### `anvil`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `removeTooExpensiveCap` | boolean | `true` | Removes the *"Too Expensive!"* wall at 40 levels |
+| `removePriorWorkPenalty` | boolean | `true` | Removes the doubling prior-work penalty |
+| `materialPerEnchantmentLevel` | float | `1.0` | Extra repair material demanded per level of enchantment. `0` disables the surcharge |
+| `countEnchantmentsNotLevels` | boolean | `false` | Count each enchantment once instead of once per level |
+| `maxExtraMaterial` | int | `32` | Upper bound on the surcharge |
+
+### `bookshelves`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn the bookshelf changes off |
+| `slots` | int | `6` | How many books one shelf holds |
+| `useEmptyTexture` | boolean | `true` | Serve an empty bookshelf texture in place of vanilla's |
+| `dropsSelf` | boolean | `true` | Drop the bookshelf itself instead of three books |
+| `craftWithoutBooks` | boolean | `true` | Remove books from the bookshelf crafting recipe |
+| `booksForEnchantingPower` | int | `1` | Books a shelf needs before it powers an enchanting table |
+| `acceptedItems` | list of string | 6 book items | Item ids a shelf will accept |
+| `acceptedTag` | string | `minecraft:bookshelf_books` | Also accepts anything in this item tag. No leading `#` |
+
+---
+
+## `mob.json`
+
+### `teams`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn teams off |
+| `friendlyFire` | boolean | `false` | Whether a stray arrow or explosion from a teammate still hurts |
+| `preventTargeting` | boolean | `true` | Teams also refuse to target each other |
+| `members` | map of team → list of entity ids | 4 teams | Faction membership |
+
+### `zombies`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `minSpeedMultiplier` | float | `0.75` | Slowest a zombie can roll |
+| `maxSpeedMultiplier` | float | `1.35` | Fastest a zombie can roll |
+| `callForHelpChance` | float | `0.12` | Chance per hit that a wounded zombie calls one of its own |
+| `maxHelpers` | int | `2` | How many any one zombie may summon |
+| `helpCooldownTicks` | int | `300` | Minimum gap between calls, per zombie |
+| `helpSearchRadius` | int | `6` | How far away a helper may surface |
+| `riseAsSkeletonChance` | float | `0.15` | Chance a zombie's corpse gets back up as a skeleton |
+
+### `skeletons`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `healthMultiplier` | float | `0.65` | Relative to vanilla |
+| `speedMultiplier` | float | `0.85` | Relative to vanilla |
+| `followRangeMultiplier` | float | `1.75` | Relative to vanilla |
+| `bowRange` | float | `26.0` | Blocks at which it opens fire. Vanilla is 15 |
+| `inaccuracyMultiplier` | float | `0.35` | Arrow spread, relative to vanilla |
+
+### `creepers`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `lingeringChance` | float | `0.6` | Chance the explosion leaves a lingering cloud behind |
+| `durationTicks` | int | `300` | Effect duration; doubled for a charged creeper |
+| `maxAmplifier` | int | `1` | Strongest the effect may roll |
+| `effectPool` | list of string | 12 effects | Effects a creeper may be carrying |
+
+### `endermen`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `carryAnySolidBlock` | boolean | `true` | Anything that renders as a full solid block |
+| `carryPartialBlocks` | boolean | `true` | Stairs, slabs, glass, walls and fences |
+| `blocked` | list of string | 11 blocks | Never picked up |
+
+### `spiders`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `webOnHurtChance` | float | `0.2` | Chance per hit, below half health, of leaving a cobweb |
+
+### `fleeing`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | |
+| `healthFraction` | float | `0.5` | Below this fraction of max health a mob tries to run |
+| `speedMultiplier` | float | `1.3` | How much faster it runs than it walks |
+| `durationTicks` | int | `120` | How long it keeps running before considering a fight again |
+| `hostilesFlee` | boolean | `true` | |
+| `passivesFlee` | boolean | `true` | |
+| `excluded` | list of string | 8 mobs | Mobs that never flee |
