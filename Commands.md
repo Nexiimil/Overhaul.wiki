@@ -52,8 +52,10 @@ That indirection has two edges, and the command reports both rather than silentl
 
 - **Below the floor is impossible.** The `0.75` is a constant, so on Hard a fresh chunk already sits
   at about 2.27 and nothing can bring it lower.
-- **Above the ceiling is impossible.** Inhabited time saturates at 3,600,000 ticks. Past that, more
-  buys nothing.
+- **Above the ceiling is impossible.** Inhabited time saturates — past a point, more buys nothing.
+  Where that point sits is found the same way, by asking vanilla what an absurd inhabited time
+  would be worth and then searching for the first one that reaches it, so no copy of vanilla's
+  clamp is kept anywhere. On current versions it works out at 3,600,000 ticks.
 
 ```
 > overhaul difficulty set 6.0
