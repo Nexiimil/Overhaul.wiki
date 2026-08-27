@@ -16,7 +16,7 @@ version.
 | **[Getting Started](Getting-Started)** | Requirements, installing, what happens on first launch |
 | **[Configuration](Configuration)** | How the config system works, and the recipe format |
 | **[Config Reference](Config-Reference)** | Every option in every file, with its default |
-| **[Commands and Game Rules](Commands)** | `/overhaul difficulty`, `/overhaul moon`, and the fixed-moon game rule |
+| **[Commands and Game Rules](Commands)** | `/overhaul difficulty`, `/overhaul moon`, and the two moon game rules |
 
 ## The modules
 

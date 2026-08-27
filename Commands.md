@@ -1,9 +1,9 @@
 # Commands and Game Rules
 
-Overhaul adds one command, `/overhaul`, and one game rule, `overhaul:fixed_moon_phase`, for reading
-and retuning the two derived numbers that drive hordes. The command requires **permission level 2**
-(gamemasters). Both work with every Overhaul module switched off — local difficulty and the moon
-drive vanilla mob equipment and spawning too.
+Overhaul adds one command, `/overhaul`, and two game rules, `overhaul:fixed_moon_phase` and
+`overhaul:moon_phase_offset`, for reading and retuning the two derived numbers that drive hordes.
+The command requires **permission level 2** (gamemasters). All of them work with every Overhaul
+module switched off — local difficulty and the moon drive vanilla mob equipment and spawning too.
 
 Both of these exist because neither number is *stored*. There is no field to set and no way to reach
 a given state except by waiting for it, which is the difference between tuning the mob module in
@@ -76,8 +76,9 @@ Reads and sets the moon phase.
 
 | Command | What it does |
 | --- | --- |
-| `/overhaul moon` | Report the current phase and its brightness |
-| `/overhaul moon <phase>` | Move to that phase, keeping the time of day |
+| `/overhaul moon` | Report the current phase, its brightness, and anything bending it |
+| `/overhaul moon <phase>` | Make tonight that phase, leaving the cycle running from there |
+| `/overhaul moon reset` | Put the cycle back where the world clock says it should be |
 
 The eight phases tab-complete: `full_moon`, `waning_gibbous`, `third_quarter`, `waning_crescent`,
 `new_moon`, `waxing_crescent`, `first_quarter`, `waxing_gibbous`.
@@ -89,45 +90,78 @@ Moon
   Brightness: 1.00
 
 > overhaul moon new_moon
-Moon set to new_moon, 4 days on. Time of day unchanged.
+Moon is now new_moon, and the cycle carries on from there. Clock and local difficulty untouched.
+
+> overhaul moon
+Moon
+  Phase: new_moon (4)
+  Brightness: 0.00
+  Rotated: +4 phases (overhaul:moon_phase_offset), true phase full_moon
 ```
 
-### How it works, and why it only goes forward
+### How it works
 
-The moon is not a stored value either. The phase is simply **which day of the eight-day lunar cycle
-the world clock is on**, so setting it means moving the clock by whole days. The time of day is
-preserved exactly — only which lunar day it is changes.
+The moon is not a stored value. The phase is simply **which day of the eight-day lunar cycle the
+world clock is on**, so the obvious way to set it is to move the clock by whole days — and that is
+the wrong way. World time is an input to local difficulty, so moving the clock to fix the moon drags
+difficulty along with it, silently, in the same breath as the command that exists to set difficulty
+deliberately.
 
-It only ever moves **forwards**. Winding a world backwards would take the world-age term of local
-difficulty with it, and that is the other half of what these commands exist to control. Asking for
-the phase you are already on advances a full cycle rather than doing nothing.
+So `/overhaul moon` does not touch the clock. It works out how far round the cycle you have asked it
+to turn and stores that rotation in `overhaul:moon_phase_offset`. **Tonight becomes the phase you
+asked for, and the following nights carry on through the cycle from there at the ordinary rate** —
+set a full moon and tomorrow is a waning gibbous, as it would be if the world had got there on its
+own.
 
-After moving the clock the command **reads the phase back** and tells you if it did not land, rather
-than trusting its own arithmetic — the value comes from the dimension's environment attributes, which
-a data pack is free to redefine.
+Nothing else moves: not the clock, not the time of day, not the world age, not local difficulty
+beyond the moon's own contribution to it.
 
-A dimension with no clock of its own has no moon to set, and the command says so.
+After setting the rotation the command **reads the phase back** and tells you if it did not land,
+rather than trusting its own arithmetic — the value comes from the dimension's environment
+attributes, which a data pack is free to redefine.
+
+### Getting back
+
+`/overhaul moon reset` clears the rotation and puts the cycle back on the clock. Without it, undoing
+a rotation would mean already knowing the true phase, which is exactly what the rotation hides.
+
+```
+> overhaul moon reset
+Moon cycle back on the clock, now waning_gibbous.
+```
 
 ### Why this matters for hordes
 
 The moon is one of the inputs to local difficulty: a full moon contributes up to a quarter of the
 world-age term, which on Normal is the difference between reaching the horde threshold and not. Being
-able to set it is often faster than raising inhabited time.
+able to set it is often faster than raising inhabited time — and because it costs nothing in world
+age, you can do it as often as you like.
 
-### The cost of using it
+---
 
-Because it works by moving the clock, each use permanently adds **up to seven days to the world age**
-— and world age is itself an input to local difficulty. One use is negligible; using it repeatedly to
-hold a phase would drift the world forward noticeably.
+## The `overhaul:moon_phase_offset` game rule
 
-If you want a phase held rather than set once, use the game rule below instead. It does not touch the
-clock at all.
+Holds the rotation that `/overhaul moon` sets. An integer from `0` to `7`; `0` is the default and
+means the cycle runs where the clock puts it.
+
+```
+/gamerule overhaul:moon_phase_offset 3
+/gamerule overhaul:moon_phase_offset 0
+```
+
+You rarely need to set this by hand — `/overhaul moon <phase>` solves for the right value and writes
+it. It is a game rule rather than hidden state so that a bent moon is **visible**: without it a
+rotated moon would read as a perfectly ordinary one, with nothing anywhere to say why it was not the
+one the clock implied.
+
+The moon still waxes and wanes normally while this is set. It only changes which phase the cycle is
+currently on.
 
 ---
 
 ## The `overhaul:fixed_moon_phase` game rule
 
-Holds the moon at one phase indefinitely.
+Holds the moon at one phase indefinitely, so it stops cycling altogether.
 
 ```
 /gamerule overhaul:fixed_moon_phase full_moon
@@ -137,38 +171,47 @@ Holds the moon at one phase indefinitely.
 Values are `none` plus the same eight phase names the command takes. `none` is the default and means
 the ordinary cycle.
 
-This is not the same thing as `/overhaul moon`. The command **moves the clock once**; the rule
-**overrides what everything reads**, and never touches the clock. Nothing about world age, the day
-count or the time of day changes while it is set — which matters, because a moon lock implemented by
+This is the difference between the two rules: `moon_phase_offset` **turns** the cycle and leaves it
+running, `fixed_moon_phase` **stops** it. Where both are set the pin wins, because a frozen moon has
+no cycle left to turn. Neither touches the clock — which matters, because a moon lock implemented by
 winding the clock would suppress hordes by holding world age down with it.
 
-### What it affects
+### What they affect
 
-Everything, together. The override goes in at the one point every reader passes through, so the moon
+Everything, together. Both overrides go in at the one point every reader passes through, so the moon
 you *see* and the moon that drives *mechanics* cannot disagree:
 
 | | |
 | --- | --- |
-| The moon in the sky | Held at the set phase |
-| Local difficulty | Uses the set phase's brightness |
-| Mob variants keyed to the moon | Use the set phase |
-| The clock item | Shows the set phase |
+| The moon in the sky | Held or rotated to match |
+| Local difficulty | Uses that phase's brightness |
+| Mob variants keyed to the moon | Use that phase |
+| The clock item | Shows that phase |
 
-The rule lives on the server, so its value is pushed to each client on join and whenever it changes.
-Without that a multiplayer client would carry on drawing the real moon over mechanics running on a
-different one. It is cleared when a client disconnects, so a phase pinned on one server does not
+Both rules live on the server, so their values are pushed to each client on join and whenever they
+change. Without that a multiplayer client would carry on drawing the real moon over mechanics running
+on a different one. They are cleared when a client disconnects, so a moon bent on one server does not
 follow you into the next world you open.
 
-### While it is set
+### They persist
 
-`/overhaul moon <phase>` refuses to run, rather than moving the clock underneath a pin that would go
-on reporting the phase it is holding:
+Both are game rules, so they ride in `level.dat` with the world and **come back after a restart** —
+a moon pinned or rotated on a server is still pinned or rotated when it comes back up. There is no
+separate state to lose, and nothing to re-apply on boot.
+
+### While the pin is set
+
+`/overhaul moon <phase>` refuses to run. The rotation underneath would still be applied, but the pin
+would go on reporting the phase it is holding, so the command would look broken:
 
 ```
 > overhaul moon full_moon
-The moon is pinned to waxing_crescent by the overhaul:fixed_moon_phase game rule.
+The moon is held at waxing_crescent by the overhaul:fixed_moon_phase game rule.
 Set that rule to none first.
 ```
 
-Changes take effect within a second — the rule is polled rather than hooked, so that a data pack or
-another mod writing it directly is picked up the same way a command is.
+`/overhaul moon reset` still works while pinned — it clears the rotation underneath and says that the
+pin is still in force.
+
+Changes to either rule take effect within a second — they are polled rather than hooked, so that a
+data pack or another mod writing them directly is picked up the same way a command is.
