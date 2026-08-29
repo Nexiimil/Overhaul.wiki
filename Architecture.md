@@ -13,8 +13,9 @@ src/main/java/com/overhaul/
   module/backpack/ backpacks and the upgrade template
   module/magical/  anvil rules and bookshelf storage
   module/mob/      teams and mob tuning
-  mixin/           the vanilla hooks each module needs
-src/client/java/   client-only: the backpack keybind
+  module/inventory/ quick-stacking, sorting, locked slots, the bin
+  mixin/           the vanilla hooks the modules and the core need
+src/client/java/   client-only: the keybinds, the container buttons and the lock marks
 src/gametest/java/ the client gametest mod
 tools/             asset and texture generators
 ```
@@ -79,11 +80,24 @@ applying unconditionally.
 | `CreeperMixin` | `Creeper` | Hand the creeper an effect just before it detonates |
 | `EndermanTakeBlockGoalMixin` | `EndermanTakeBlockGoal` | Widen what an enderman may carry |
 | `EnchantingTableBlockMixin` | `EnchantingTableBlock` | Only count a stocked bookshelf |
+| `EnchantmentMenuMixin` | `EnchantmentMenu` | Keep the lapis in the table when the screen closes |
+| `EnvironmentAttributeSystemMixin` | `EnvironmentAttributeSystem` | Report a pinned or rotated moon phase in place of the real one |
 | `PackRepositoryMixin` | `PackRepository` | Insert the generated pack |
 
+And `src/client/resources/overhaul.client.mixins.json`, which holds one accessor:
+
+| Mixin | Target | Why |
+| --- | --- | --- |
+| `ContainerScreenAccess` | `AbstractContainerScreen` | Read where the screen put its panel and which slot is hovered, so widgets can be hung off its edge |
+
 **Mixins run whether or not their module is on**, because they are woven into vanilla classes at load
-time. Every entry point they call checks the module's enabled flag first, so a disabled module really
-is inert rather than merely quiet.
+time. Every entry point belonging to a module checks that module's enabled flag first, so a disabled
+module really is inert rather than merely quiet.
+
+Two of them belong to **no module and always apply**: the moon override and the pack repository both
+serve the core. The moon drives vanilla mob equipment and spawning whatever Overhaul is doing, and
+the generated pack is what carries every other module's recipes — neither has a module toggle to
+check.
 
 ## Some decisions worth explaining
 
@@ -124,6 +138,26 @@ change. Running on a timer rather than every tick also keeps the inventory scan 
 
 Rolling a speed at random each time a chunk loads would mean a zombie changed pace every time it left
 render distance. Seeding from its own id fixes it for the mob's life without storing anything.
+
+### Bulk item operations are decided on the server
+
+Sorting, quick-stacking, locking a slot and binning something are all requested by the client and
+worked out by the server, against its own record of what the player has open and where they are
+standing. A client that reordered its own view would have to be trusted with the result, and
+everyone else looking into the same chest would see the old arrangement until it resynced.
+
+The one exception is which way the sort buttons are set, which is a **client** preference in
+`inventory-client.json` and travels with each request — so a player's preferred ordering follows
+them onto every server, and the server has to remember nothing per player.
+
+### Locked slots and the bin are data attachments
+
+Both are per-player state that the client has to draw, so both are Fabric data attachments synced to
+their owner and no-one else. That is what lets the client show a lock mark or the binned item
+without this module inventing a packet for it.
+
+They differ in one deliberate way: locks are copied on death, and the bin's contents are not. A slot
+that held one item through death would be a keep-inventory slot for whatever you cared about most.
 
 ### Crop drops are produced directly
 

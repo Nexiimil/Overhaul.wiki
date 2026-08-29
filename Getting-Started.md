@@ -11,7 +11,7 @@
 
 Overhaul is `environment: "*"` — the same jar works on a client and on a dedicated server. It is
 required on both: the server owns the config and the generated data pack, and the client needs it
-for the backpack keybind and the meal tooltips.
+for the backpack and inventory keybinds, the container buttons and the meal tooltips.
 
 ## Installing
 
@@ -31,7 +31,11 @@ config/overhaul/
   backpack.json    tiers, sizes, upgrade ladder, overburdening
   magical.json     anvil rules and bookshelf behaviour
   mob.json         factions and per-mob tuning
+  inventory.json   quick-stacking, sorting, locked slots, the bin
 ```
+
+One more file, `inventory-client.json`, is written on the client the first time you change a sort
+button. It is the only setting in the mod that is yours rather than the server's.
 
 Nothing in the game changes until those files exist, which is why the first launch is worth doing
 before you go looking for tomatoes. See **[Configuration](Configuration)** for what to do with them.
@@ -46,7 +50,8 @@ before you go looking for tomatoes. See **[Configuration](Configuration)** for w
     "tasty": true,
     "backpack": true,
     "magical": true,
-    "mob": true
+    "mob": true,
+    "inventory": true
   },
   "rewriteConfigsOnLoad": true
 }
@@ -64,6 +69,9 @@ inert rather than merely quiet.
 | Foods, crops, meals | Creative tab: **Food and Drinks** |
 | Backpacks, upgrade template | Creative tab: **Tools and Utilities** |
 | Backpack keybind | **B**, rebindable under a category named *Overhaul* |
+| Quick-stack keybind | **V**, same category |
+| Lock hovered slot keybind | **L**, same category |
+| Sort, quick-stack and bin buttons | Beside any chest, barrel, shulker box, backpack or your own inventory |
 
 ## Playing with it
 
@@ -74,3 +82,5 @@ inert rather than merely quiet.
 - **Magical** — repair something well-enchanted at an anvil that used to say *Too Expensive!*, and
   right-click books into a bookshelf. See **[Magical Module](Magical-Module)**.
 - **Mob** — go and get in a fight after dark. See **[Mob Module](Mob-Module)**.
+- **Inventory** — stand near a chest that already holds cobblestone and press **V**. See
+  **[Inventory Module](Inventory-Module)**.

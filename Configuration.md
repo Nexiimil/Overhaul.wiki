@@ -9,6 +9,8 @@ Everything lives in `config/overhaul/`, written on first launch.
 | `backpack.json` | Backpack tiers, sizes and the upgrade ladder |
 | `magical.json` | Anvil repair rules and bookshelf behaviour |
 | `mob.json` | Mob teams and per-mob tuning |
+| `inventory.json` | Quick-stacking, sorting, locked slots, the bin and shulker boxes |
+| `inventory-client.json` | Client-side only: which way the sort buttons are set |
 
 For the full list of keys and defaults, see **[Config Reference](Config-Reference)**.
 
@@ -30,6 +32,10 @@ own serialiser.
 The `foods`, `crops`, `meals`, `tiers` and `teams.members` maps register whatever is in them. A pack
 can add its own food, with its own recipe, nutrition and flavour family, and the only thing it needs
 to supply from outside the config is a texture. Same for backpack tiers and mob factions.
+
+All of these are server-owned except `inventory-client.json`, which is a single client preference
+written by clicking the sort buttons in game — see
+**[Inventory Module § Sorting](Inventory-Module#sorting)**.
 
 ### 3. The files are rewritten on load
 

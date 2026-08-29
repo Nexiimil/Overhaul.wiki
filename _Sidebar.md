@@ -13,6 +13,7 @@
 - [🎒 Backpack](Backpack-Module)
 - [📖 Magical](Magical-Module)
 - [💀 Mob](Mob-Module)
+- [🧰 Inventory](Inventory-Module)
 
 **Authors**
 - [Compatibility](Compatibility)

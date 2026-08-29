@@ -1,8 +1,8 @@
 # Overhaul
 
-A modular Fabric mod for Minecraft **26.2**. Four independent modules — **Tasty**, **Backpack**,
-**Magical** and **Mob** — each of which can be switched off, and every item, recipe and number in
-them can be retuned from JSON without touching code.
+A modular Fabric mod for Minecraft **26.2**. Independent modules — **Tasty**, **Backpack**,
+**Magical**, **Mob** and **Inventory** — each of which can be switched off, and every item, recipe
+and number in them can be retuned from JSON without touching code.
 
 This wiki is the full reference. The [README](https://github.com/Nexiimil/Overhaul) is the short
 version.
@@ -26,6 +26,7 @@ version.
 | 🎒 Backpack | **[Backpack Module](Backpack-Module)** | Six tiers of storage, with a reason not to carry six of them |
 | 📖 Magical | **[Magical Module](Magical-Module)** | Anvils without a wall; bookshelves you stock yourself |
 | 💀 Mob | **[Mob Module](Mob-Module)** | Factions that don't defuse themselves, and mobs with a shape |
+| 🧰 Inventory | **[Inventory Module](Inventory-Module)** | Quick-stacking, sorting, locked slots and a bin |
 
 Tasty is large enough to have its own sub-pages:
 
@@ -44,15 +45,15 @@ Tasty is large enough to have its own sub-pages:
 
 ## The short version
 
-Overhaul is four unrelated changes that share one idea: **the rules should be learnable, and the
-numbers should be yours.**
+Overhaul is a set of unrelated changes that share one idea: **the rules should be learnable, and
+the numbers should be yours.**
 
 - **Nothing is hardcoded.** Foods, crops, meals, backpack tiers, mob factions and every recipe live
   in `config/overhaul/`. Adding an entry works as well as editing one.
 - **Recipes are real recipes.** The config mirrors vanilla recipe JSON and Overhaul builds a data
   pack from it at startup. Change a `type` from `crafting_shaped` to `smelting` and you get a real
   smelting recipe.
-- **Modules are independent.** Turn any of the four off and the rest carry on. A disabled module
+- **Modules are independent.** Turn any of them off and the rest carry on. A disabled module
   registers nothing and its mixin hooks return early.
 - **Modded content works without configuration.** Foods fall back to the conventional `c:foods/*`
   tags, so a modded steak lands in the Meat family on its own.

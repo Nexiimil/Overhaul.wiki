@@ -60,6 +60,22 @@ The tests live in `src/gametest/` as a separate mod (`overhaul-test`). They curr
 | Elote flavours | Cooked corn plus a chilli crafts into an elote carrying **both** Speed and Fire Resistance |
 | Backpack opens | An iron backpack opens a 27-slot screen |
 | Overburdening | Four loaded backpacks apply Slowness and Mining Fatigue, which then **expire** once the bags are gone |
+| Quick-stack | Items go to the chest that already holds them, and not to the one that does not |
+| Sorting | Both toggles are honoured — name against by-mod, rows against columns |
+| Locked slots | A locked slot keeps exactly what it held through a sort and a quick-stack |
+| The bin | Binning destroys what was there, and clicking again hands the last item back |
+| Shulker box in hand | Right-clicking a held box opens it where it sits |
+| Enchanting lapis | The table keeps its lapis on close, and returns the item being enchanted |
+| Moon | Bending the moon changes the phase and **does not** move the world clock |
+| Difficulty ceiling | Where inhabited time saturates is derived from vanilla's own maths, not assumed |
+
+Two more run against a **reopened save**, which is a restart in every way that matters to state
+meant to outlive one:
+
+| Test | What it asserts |
+| --- | --- |
+| Moon survives a restart | A rotated and a pinned moon both come back |
+| Bin survives a restart | The binned item is still recoverable |
 
 Screenshots land in `build/run/clientGameTest/screenshots/`.
 

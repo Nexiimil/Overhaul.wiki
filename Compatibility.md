@@ -79,16 +79,41 @@ thing may conflict:
 | Creeper explosion | `Creeper` |
 | Enderman block picking | `EndermanTakeBlockGoal` |
 | Enchanting table power from bookshelves | `EnchantingTableBlock` |
+| Keeping the lapis in the enchanting table | `EnchantmentMenu` |
+| Container screen panel position and hovered slot (read-only accessor) | `AbstractContainerScreen` |
+| The reported moon phase | `EnvironmentAttributeSystem` |
 | Pack repository sources | `PackRepository` |
 
-Each of those hooks checks whether its module is enabled before doing anything, so **turning the
-relevant module off in `overhaul.json` is a complete fix** for any conflict — the mixin is still
+Most of those hooks check whether their module is enabled before doing anything, so **turning the
+relevant module off in `overhaul.json` is a complete fix** for a conflict there — the mixin is still
 woven in, but it returns immediately.
+
+The last two belong to no module and **always apply**. The moon override reports whatever
+`overhaul:fixed_moon_phase` and `overhaul:moon_phase_offset` say, and with both at their defaults
+that is the phase vanilla would have reported anyway; the pack repository insert is what mounts the
+generated pack, which every other module's recipes ride on. Neither has a module toggle to turn off.
+
+The `AbstractContainerScreen` entry is an **accessor**, not an injection: it exposes fields vanilla
+already declares for its own subclasses, and changes nothing about how a screen draws or behaves.
+
+## Other inventory and sorting mods
+
+The inventory module claims **no mouse buttons**. Sorting and quick-stacking are buttons and a key,
+and the slot lock is a key over a hovered slot, so nothing here overloads a click another mod may
+already have taken. If a key does collide, all three are rebindable under the *Overhaul* category.
+
+Its buttons are drawn beside the vanilla container screens only. A mod that replaces those screens
+outright will not get them, and the keys will still work.
+
+Turning `buttons.enabled` off in `inventory.json` leaves the keys working with no widgets drawn,
+which is the smallest change that resolves a visual clash.
 
 ## Servers
 
 The mod is `environment: "*"` and is required on **both** sides. The server owns the config and the
-generated data pack; the client needs it for the backpack keybind and the meal tooltips.
+generated data pack; the client needs it for the keybinds, the container buttons and the meal
+tooltips.
 
 Config lives server-side in `config/overhaul/` — a client joining a server uses the server's values
-for anything the server decides, and its own only for the keybind.
+for anything the server decides. The one exception is `inventory-client.json`, which holds which way
+that player's sort buttons are set and stays with the client.

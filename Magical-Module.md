@@ -2,9 +2,9 @@
 
 `config/overhaul/magical.json` · module id `magical`
 
-Two changes share this module because they are two halves of the same idea: **enchanted gear becomes
-something you maintain**, and the enchanting setup around it becomes something you build up
-deliberately rather than a wall of identical blocks.
+The changes here share one idea: **enchanted gear becomes something you maintain**, and the
+enchanting setup around it becomes something you build up deliberately rather than a wall of
+identical blocks.
 
 ---
 
@@ -52,6 +52,30 @@ Only the amount of material taken changes.
 
 If you do not have enough material for the surcharge, the anvil shows **nothing** rather than
 offering a cheap repair.
+
+---
+
+## Enchanting
+
+### The change
+
+The enchanting table **keeps its lapis** when you close it. A table you use often is stocked once,
+rather than carried to and from with a stack of lapis every time.
+
+The item being enchanted is still returned. That one you are holding mid-task, and leaving it behind
+would mean walking away from a table having quietly put your sword in it.
+
+### Options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `keepLapis` | `true` | Leave the lapis in the table when the screen closes |
+
+### How it works
+
+The lapis is taken out of the slot when the screen opens and put back when it closes, rather than
+read where it sits. That is what makes it safe with **two players at one table**: the first to open
+it is holding the lapis, so the second finds the table empty rather than a second copy of it.
 
 ---
 

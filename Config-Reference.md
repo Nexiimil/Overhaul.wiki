@@ -14,7 +14,7 @@ actually changed — though with `rewriteConfigsOnLoad` on, Overhaul will fill t
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `modules` | map of string → boolean | all `true` | Which modules are enabled: `tasty`, `backpack`, `magical`, `mob` |
+| `modules` | map of string → boolean | all `true` | Which modules are enabled: `tasty`, `backpack`, `magical`, `mob`, `inventory` |
 | `rewriteConfigsOnLoad` | boolean | `true` | Rewrite every config file after loading, filling in options added by a mod update |
 
 ---
@@ -181,6 +181,12 @@ purpose — it is topped up while you are over the limit and fades once you are 
 | `countEnchantmentsNotLevels` | boolean | `false` | Count each enchantment once instead of once per level |
 | `maxExtraMaterial` | int | `32` | Upper bound on the surcharge |
 
+### `enchanting`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `keepLapis` | boolean | `true` | Leave the lapis in the enchanting table when the screen closes. The item being enchanted still comes back |
+
 ### `bookshelves`
 
 | Key | Type | Default | Meaning |
@@ -294,3 +300,52 @@ A faction that comes looking for a player on a bad night. Requires `teams.enable
 | `hostilesFlee` | boolean | `true` | |
 | `passivesFlee` | boolean | `true` | |
 | `excluded` | list of string | 8 mobs | Mobs that never flee |
+
+---
+
+## `inventory.json`
+
+See **[Inventory Module](Inventory-Module)** for what each of these does in play.
+
+Entries in `containers` and `neverStack` are block or item ids, or a tag written with a leading
+`#` — the same shorthand the tasty module's ingredient lists use. An id naming a mod that is not
+installed simply never matches.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `quickStackEnabled` | boolean | `true` | Turn quick-stacking off |
+| `sortEnabled` | boolean | `true` | Turn sorting off |
+| `lockSlotsEnabled` | boolean | `true` | Whether a key can mark one of your slots to be left out of sorts and quick-stacks |
+| `trashEnabled` | boolean | `true` | Whether the bin appears |
+| `openShulkerBoxes` | boolean | `true` | Whether right-clicking a held shulker box opens it |
+| `radius` | double | `5.0` | How far a container can be and still be quick-stacked into. Capped at 32 |
+| `containers` | list of string | chest, trapped chest, barrel, `#minecraft:shulker_boxes` | What counts as a quick-stack target. An allowlist, so fuel is not scattered across every furnace in the room |
+| `matchComponents` | boolean | `false` | Require an exact component match, so an enchanted sword only joins identically enchanted ones |
+| `neverStack` | list of string | `[]` | Items a quick-stack always leaves where they are. Backpacks are excluded whatever this says |
+| `cooldownTicks` | int | `10` | Minimum ticks between one player's quick-stacks |
+
+### `buttons`
+
+Sent to the client on join, so a server with the module off produces no buttons at all rather than
+buttons that quietly do nothing.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Draw the buttons at all. The keys still work without them |
+| `inPlayerInventory` | boolean | `true` | Also draw them on the player's own inventory screen, next to the recipe book |
+
+---
+
+## `inventory-client.json`
+
+The one file in the mod that is **client-side**. It holds which way the sort buttons are currently
+set and is written by clicking them in game — so your preferred ordering follows you onto every
+server rather than being reset by each one.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `mode` | string | `ALPHABETICAL` | `ALPHABETICAL` or `BY_MOD` |
+| `order` | string | `HORIZONTAL` | `HORIZONTAL` (fill row by row) or `VERTICAL` (column by column) |
+
+A name that is not one of the two listed values falls back to the default rather than failing to
+load.

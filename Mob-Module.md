@@ -77,7 +77,7 @@ range:
 | Setting | Fresh chunk, new world | Ceiling |
 | --- | --- | --- |
 | Peaceful | 0 | 0 |
-| Easy | 1.5 | **1.5** |
+| Easy | 0.75 | **1.5** |
 | Normal | 1.5 | **4.0** |
 | Hard | 2.25 | **6.75** |
 
@@ -85,7 +85,10 @@ The default threshold of **2.5** sits above Easy's ceiling on purpose — hordes
 harder settings opt into. On Normal it wants a world some way in and a chunk that has been lived in;
 on Hard it comes into reach early.
 
-Raise it toward 4 to make hordes rare, or drop it below 1.5 to have them on any setting.
+Raise it toward 4 to make hordes rare, or drop it below 0.75 to have them on any setting.
+
+The `0.75` in the formula is a constant, and on Easy only the terms *above* it are halved — which is
+why Easy's floor is 0.75 rather than half of Normal's.
 
 ### How one is assembled
 

@@ -1,14 +1,14 @@
 # FAQ
 
-### Do I need all four modules?
+### Do I need all the modules?
 
 No. Each one is independent and can be turned off in `config/overhaul/overhaul.json`. A disabled
 module registers nothing — no items, no recipes, no behaviour.
 
 ### Do I need this on the server, the client, or both?
 
-**Both.** The server owns the config and the generated data pack; the client needs it for the backpack
-keybind and the meal tooltips.
+**Both.** The server owns the config and the generated data pack; the client needs it for the
+keybinds, the container buttons and the meal tooltips.
 
 ### I edited a config file and nothing changed.
 
@@ -112,10 +112,48 @@ Yes. The `foods`, `crops`, `meals`, `tiers` and `teams.members` maps register wh
 adding an entry works as well as editing one. The only thing a new item needs from outside the config
 is a texture.
 
+### Why did quick-stack not put anything in my empty chest?
+
+Because that is the rule: a stack goes to a nearby container **that already holds that item**. An
+empty chest wants nothing, so nothing goes in it. Put one of something in a chest by hand and from
+then on that chest collects it. See **[Inventory Module](Inventory-Module)**.
+
+### Quick-stack ignored my hotbar.
+
+On purpose, and it always will. What is on your hotbar was put there deliberately, and a quick-stack
+that emptied it would take your tools along with the cobblestone. It is also why hotbar slots cannot
+be locked — the protection is already unconditional.
+
+### Can I stop sorting from moving one particular stack?
+
+Yes. Point at the slot and press **L**. Sorts and quick-stacks then skip it, and it is marked amber
+so you can see which ones you have set. A lock only stops Overhaul — picking the item up,
+shift-clicking and dropping all still work exactly as they did.
+
+### I binned something by accident.
+
+Click the bin again empty-handed and you get it back. It holds the last thing you put in it, and only
+loses that when you bin something else on top of it. It survives logging out and a restart, but
+**not death** — otherwise it would be a keep-inventory slot for whatever you cared about most.
+
+### My config file is called quickstack.json.
+
+That was this module's old name. Launch once and it is renamed for you: `quickstack.json` becomes
+`inventory.json`, `quickstack-client.json` becomes `inventory-client.json`, and the `quickstack`
+entry in `overhaul.json` becomes `inventory`. Your settings come across intact.
+
+### My sort buttons are set differently on another server.
+
+They are not — they follow you. The setting is a client preference in `inventory-client.json` rather
+than server state, so your preferred ordering is the same everywhere. If the buttons are missing
+entirely, that server either does not have the mod or has the inventory module switched off.
+
 ### Another mod conflicts with Overhaul's changes to X.
 
-Turn off the module that owns it in `overhaul.json`. Every mixin hook checks its module's enabled flag
-before doing anything, so a disabled module is genuinely inert. The mapping of mixin to module is on
+Turn off the module that owns it in `overhaul.json`. Mixin hooks belonging to a module check its
+enabled flag before doing anything, so a disabled module is genuinely inert. Two hooks belong to no
+module and always apply — the moon override and the generated pack — but with the game rules at
+their defaults the moon reports exactly what vanilla would. The mapping of mixin to module is on
 **[Compatibility](Compatibility#other-mods-that-change-the-same-vanilla-behaviour)**.
 
 ### The textures look like placeholders.
