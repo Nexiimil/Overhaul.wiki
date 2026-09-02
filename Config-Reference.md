@@ -14,7 +14,7 @@ actually changed — though with `rewriteConfigsOnLoad` on, Overhaul will fill t
 
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `modules` | map of string → boolean | all `true` | Which modules are enabled: `tasty`, `backpack`, `magical`, `mob`, `inventory` |
+| `modules` | map of string → boolean | all `true` | Which modules are enabled: `tasty`, `backpack`, `magical`, `mob`, `inventory`, `multiplayer` |
 | `rewriteConfigsOnLoad` | boolean | `true` | Rewrite every config file after loading, filling in options added by a mod update |
 
 ---
@@ -36,6 +36,15 @@ actually changed — though with `rewriteConfigsOnLoad` on, Overhaul will fill t
 | `usingConvertsTo` | string | `""` | Item left behind after eating, e.g. `minecraft:bowl` |
 | `effects` | list of effect | `[]` | Effects applied when this item is eaten **on its own** |
 | `recipes` | map of name → recipe | `{}` | Recipes producing this item |
+
+### `vanillaFoods` — map of item id → entry
+
+The same entry shape as `foods`, applied to items that already exist. Setting `edible` to `false`
+takes food away from an item instead of giving it. Works on any registered item.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `minecraft:glistering_melon_slice` | entry | nutrition `4`, saturation modifier `1.2` | Makes glistering melon edible |
 
 ### `crops` — map of crop name → entry
 
@@ -181,6 +190,60 @@ purpose — it is topped up while you are over the limit and fades once you are 
 | `countEnchantmentsNotLevels` | boolean | `false` | Count each enchantment once instead of once per level |
 | `maxExtraMaterial` | int | `32` | Upper bound on the surcharge |
 
+### `enchantments.shrouded` and `enchantments.veinMine`
+
+Both are written out as **data pack enchantment files** built from these numbers, so switching one
+off removes its file rather than leaving a disabled enchantment in the registry.
+
+| Key | Type | Shrouded | Vein Mine | Meaning |
+| --- | --- | --- | --- | --- |
+| `enabled` | boolean | `true` | `true` | Emit the enchantment at all |
+| `maxLevel` | int | `1` | `1` | Highest level |
+| `weight` | int | `4` | `2` | How often it comes up relative to others. Vanilla runs 1 to 10 |
+| `anvilCost` | int | `4` | `8` | Levels added to an anvil job carrying it |
+| `minCost` | int | `10` | `20` | Lowest enchanting power it can appear at |
+| `maxCost` | int | `40` | `55` | Highest enchanting power it can appear at |
+| `costPerLevelAboveFirst` | int | `0` | `0` | Widens that range per level |
+| `inEnchantingTable` | boolean | `true` | `true` | Offered by an enchanting table |
+| `tradeable` | boolean | `true` | `true` | Villagers may sell it as a book |
+| `inLoot` | boolean | `true` | `true` | Appears on randomly enchanted loot |
+
+Shrouded only:
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `calmsProvokedEndermen` | boolean | `false` | An enderman that has already been hit also loses interest |
+
+Vein Mine only:
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `maxBlocks` | int | `32` | Blocks per break, **counting the one you broke** |
+| `extraBlocksPerLevel` | int | `16` | Added per level above the first, for packs that raise `maxLevel` |
+| `supportedItems` | string | `#minecraft:enchantable/mining` | Which items may carry it |
+| `requiresCorrectTool` | boolean | `true` | Require the tool that actually gets drops from the block |
+| `includeDiagonals` | boolean | `true` | Count blocks touching at a corner, not just face to face |
+| `axeIncludesLeaves` | boolean | `true` | Felling a log takes that wood's leaves with it |
+| `blocked` | list of string | `[]` | Block ids never vein mined |
+
+### `xpBottles`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Water bottle + lapis makes a bottle o' enchanting at an anvil |
+| `experiencePerBottle` | int | `10` | What a bottle is worth, both to make and when thrown |
+| `fixThrownBottleValue` | boolean | `true` | Apply that value to **every** experience bottle, not just made ones. Off leaves vanilla's random 3–11, and the price stops matching |
+| `surchargePercent` | float | `10.0` | Charged on top of the bottle's value |
+| `lapisPerBottle` | int | `1` | Lapis consumed per bottle |
+
+### `bookSplitting`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Enchanted book + plain book lifts the first enchantment onto the blank one |
+| `levelCost` | int | `3` | Levels charged per split |
+| `minEnchantments` | int | `2` | Books with fewer enchantments than this are left alone |
+
 ### `enchanting`
 
 | Key | Type | Default | Meaning |
@@ -301,6 +364,45 @@ A faction that comes looking for a player on a bad night. Requires `teams.enable
 | `passivesFlee` | boolean | `true` | |
 | `excluded` | list of string | 8 mobs | Mobs that never flee |
 
+### `dispensers`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `feedAnimals` | boolean | `true` | A dispenser holding food feeds an animal in front of it |
+| `feedRange` | int | `1` | How many blocks out in front the dispenser reaches |
+
+### `villagers`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `leadWithEmeralds` | boolean | `true` | Villagers walk towards a player holding one of `leadItems` |
+| `leadItems` | list of string | emerald, emerald block | Items a villager will follow |
+| `leadRange` | double | `10.0` | How far away one notices, in blocks |
+| `leadSpeed` | float | `0.6` | Walk speed while following, relative to their usual pace |
+| `leadStopDistance` | double | `2.5` | How close they get before they stop walking |
+| `leadBabies` | boolean | `true` | Baby villagers follow too |
+| `expandedTrades` | boolean | `true` | Add `addedTrades` to the vanilla pools |
+| `addedTrades` | map of key → trade | 18 entries | The trades themselves |
+
+`addedTrades` is keyed exactly the way the game names a trade — `<profession>/<level>/<name>`, such
+as `farmer/1/tomato_emerald`. Adding a key adds a trade. A trade naming an item that is not
+registered is skipped when the pack is built, so entries for a disabled module cost nothing.
+
+#### A trade entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn one trade off |
+| `wants` | string | `minecraft:emerald` | What the player hands over |
+| `wantsCount` | int | `1` | How many |
+| `alsoWants` | string | `""` | A second input, for trades that take two things. Empty for none |
+| `alsoWantsCount` | int | `1` | How many |
+| `gives` | string | `""` | What the villager hands back |
+| `givesCount` | int | `1` | How many |
+| `maxUses` | int | `12` | Uses before the trade locks until the villager restocks |
+| `villagerExperience` | int | `10` | Experience the villager earns per trade, which is how it levels up |
+| `reputationDiscount` | float | `0.05` | How much the price moves with reputation in that village |
+
 ---
 
 ## `inventory.json`
@@ -349,3 +451,52 @@ server rather than being reset by each one.
 
 A name that is not one of the two listed values falls back to the default rather than failing to
 load.
+
+---
+
+## `multiplayer.json`
+
+See **[Multiplayer Module](Multiplayer-Module)** for what each of these does in play.
+
+Almost nothing about a claim is in this file. Who owns a chunk, who leads a team and what that team
+allows all live **in the world** and are set in game with `/overhaul claim`. What is here is the
+shape of the system around it.
+
+### `claims`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Turn claims off entirely |
+| `claimWithBanner` | boolean | `true` | Planting a banner claims the chunk it stands in |
+| `maxChunksPerTeam` | int | `0` | Most chunks one team may hold **per dimension**. `0` for no limit |
+| `bypassPermission` | string | `gamemasters` | Who ignores claims: `none`, `moderators`, `gamemasters`, `admins`, `owners` |
+| `creativeBypasses` | boolean | `true` | Creative mode ignores claims |
+| `protectFromExplosions` | boolean | `true` | Explosions take no blocks from a claimed chunk |
+| `protectEntities` | boolean | `true` | Item frames, armour stands, paintings and minecarts follow the claim's rules |
+| `announceOnEnter` | boolean | `true` | Name the owner on the action bar when a boundary is crossed |
+| `playersMayCreateTeams` | boolean | `true` | `/overhaul claim team` is available to players |
+| `maxTeamSize` | int | `0` | Most members one player-made team may have. `0` for no limit |
+| `maxTeamNameLength` | int | `24` | Longest name a player-made team may have |
+| `inviteExpirySeconds` | int | `300` | How long an invitation stands before it lapses |
+| `outsiders` | access | build `false`, interact `false` | What a **new** team allows strangers |
+| `allies` | access | build `true`, interact `true` | What a **new** team allows allies |
+
+`outsiders` and `allies` are only what a team **starts out with**. Once a leader changes something,
+that team keeps its own settings; a team nobody has configured keeps following these, so changing
+them later moves every untouched team with them.
+
+#### An access entry
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `build` | boolean | — | Placing and breaking blocks, and using items on them |
+| `interact` | boolean | — | Right-clicking anything that responds |
+| `interactExceptions` | list of string | `[]` | Blocks or entities where `interact` is **reversed**, by id or `#tag` |
+
+### `chunkLoaders`
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `enabled` | boolean | `true` | Register the block and its recipe |
+| `radius` | int | `0` | Chunks held either side of the loader's own. `1` makes it a three by three |
+| `maxPerLevel` | int | `0` | Most loaders one dimension may hold. `0` for no limit |

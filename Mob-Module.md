@@ -2,7 +2,8 @@
 
 `config/overhaul/mob.json` · module id `mob`
 
-Factions that do not defuse themselves, and mobs with a shape of their own.
+Factions that do not defuse themselves, mobs with a shape of their own, and two things
+villagers and dispensers should have been able to do all along.
 
 Every behavioural tweak here is expressed as a **multiplier on the vanilla value** rather than an
 absolute, so the numbers stay meaningful if Mojang retunes a mob.
@@ -311,3 +312,108 @@ minecraft:shulker         minecraft:ravager
 Bosses, and a few others that cannot meaningfully walk away.
 
 </details>
+
+---
+
+## Villagers
+
+### Leading them with an emerald
+
+A villager holds still and follows nothing, so moving one is currently a job of boats, rails and
+minecarts — none of which is a mechanic so much as a workaround for the absence of one. Every other
+mob you might want to relocate has a food you can hold.
+
+**Hold an emerald and villagers walk to you.** An emerald block works too, so a stack of them is one
+slot rather than sixteen.
+
+They stop a couple of blocks short rather than crowding into you, and a villager mid-trade is left
+alone — it is being talked to, and yanking it away would close its screen.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `leadWithEmeralds` | `true` | Turn leading off |
+| `leadItems` | emerald, emerald block | Items a villager will follow |
+| `leadRange` | `10.0` | How far away one notices the emerald, in blocks |
+| `leadSpeed` | `0.6` | Walk speed while following, relative to their usual pace |
+| `leadStopDistance` | `2.5` | How close they get before they stop walking |
+| `leadBabies` | `true` | Baby villagers follow too |
+
+Done through the **brain's walk target** rather than by adding a goal. Villagers are brain-driven
+and their goal selector barely runs, so a tempt goal would fight whatever the brain had decided and
+produce a villager visibly torn between two destinations.
+
+### Expanded trades
+
+Villager trades became **data** in 26.2, so the additions here are real trade files emitted into the
+vanilla pools — not code, and overridable by a data pack like any other.
+
+**Eighteen trades** are added by default, aimed at the two places vanilla trading is thinnest: the
+farmer, who buys four crops and sells almost nothing worth walking to a village for, and the middle
+levels of everything else.
+
+| Profession | What it gains |
+| --- | --- |
+| Farmer | Buys tomatoes, lettuce and corn; sells seeds, flour, cheese, honey glazed ham, golden baked potato |
+| Butcher | Fried eggs, cooked rabbit, trail mix |
+| Fisherman | Cooked salmon, lanterns |
+| Librarian | Bottles o' enchanting |
+| Leatherworker | A **backpack**, for 12 emeralds and 6 leather |
+| Cleric | Glistering melon slices |
+| Toolsmith | Flint and steel |
+| Mason | Calcite |
+
+Adding to a pool **widens the range rather than lengthening the list**. A villager still rolls the
+usual number of trades per level; there are simply more things it could have rolled. A farmer who
+*might* buy tomatoes is more interesting than one who always does.
+
+Most of these sell items belonging to other Overhaul modules. A trade naming an item that is not
+registered — because that module is switched off, or because of a typo — is **skipped** when the
+data pack is built, rather than becoming an error on every world load.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `expandedTrades` | `true` | Add the trades below to the vanilla pools |
+| `addedTrades` | 18 entries | The trades themselves |
+
+Entries are keyed exactly the way the game names a trade — `<profession>/<level>/<name>` — so
+`farmer/1/tomato_emerald` becomes `overhaul:farmer/1/tomato_emerald` in the level 1 farmer pool. Add
+your own by adding a key.
+
+<details>
+<summary>The fields of a trade</summary>
+
+| Field | Default | What it does |
+| --- | --- | --- |
+| `enabled` | `true` | Turn one trade off |
+| `wants` / `wantsCount` | `minecraft:emerald` / `1` | What the player hands over |
+| `alsoWants` / `alsoWantsCount` | empty / `1` | A second input, for trades that take two things |
+| `gives` / `givesCount` | — / `1` | What the villager hands back |
+| `maxUses` | `12` | Uses before the trade locks until the villager restocks |
+| `villagerExperience` | `10` | Experience the villager earns per trade, which is how it levels up |
+| `reputationDiscount` | `0.05` | How much the price moves with your reputation in that village |
+
+</details>
+
+---
+
+## Dispensers
+
+A dispenser already has a facing, an inventory and a redstone trigger. Feeding is the only thing you
+can do with food that it could not do — a gap rather than a decision, and the one part of animal
+husbandry vanilla leaves entirely manual.
+
+**A dispenser pointed at an animal feeds it** instead of throwing the food on the floor. Adults go
+into love mode, babies grow.
+
+An animal that is not hungry — already in love, or on breeding cooldown — is **passed over rather
+than fed for nothing**, so a dispenser aimed at a full pen stops consuming wheat instead of quietly
+eating a double chest of it. With nothing to feed, the dispenser falls through to its normal
+behaviour, so one loaded with both wheat and arrows still shoots.
+
+What counts as food is **asked of the animal**, using the same method your own right-click consults.
+A modded animal that eats a modded berry works with nothing configured.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `feedAnimals` | `true` | Turn feeding off |
+| `feedRange` | `1` | How many blocks out in front the dispenser reaches |

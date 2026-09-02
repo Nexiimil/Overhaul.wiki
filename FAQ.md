@@ -112,6 +112,66 @@ Yes. The `foods`, `crops`, `meals`, `tiers` and `teams.members` maps register wh
 adding an entry works as well as editing one. The only thing a new item needs from outside the config
 is a texture.
 
+### How do I claim land?
+
+Be on a team, then plant a banner or run `/overhaul claim here`. If you are not on a team yet:
+
+```
+/overhaul claim team create mytown
+```
+
+That makes the team, puts you on it and puts you in charge of it. No operator needed.
+
+### Why does it say I am not on a team?
+
+Claims belong to teams, not to players — so that land survives the person who claimed it. Make one
+with `/overhaul claim team create <name>`, or get invited to one.
+
+### Why can't I use vanilla `/team`?
+
+Vanilla gates `/team` at permission level 2 on its root, so every subcommand of it needs operator
+permissions, including joining. That is exactly why `/overhaul claim team` exists: it does the same
+work on the same scoreboard teams, gated on leading the team rather than on being an operator.
+
+### Someone claimed the chunk my base is in.
+
+Only unclaimed chunks can be claimed, so this can only happen if they got there first. An operator
+can release it with `/overhaul claim release` while standing in it, since operators are treated as
+leader of whatever team they are on and bypass claims by default.
+
+### What happens to our land if the team is deleted?
+
+It is **released**, in every dimension, immediately. That applies to `/overhaul claim team disband`
+and to an operator running `/team remove`. Land owned by a team that no longer exists would be
+unbuildable by everyone and releasable by nobody.
+
+### My teammate cannot build on our own claim.
+
+Check they are actually on the team — `/overhaul claim settings` lists the leader, and vanilla's
+`/team list <name>` lists the members. Members of the owning team are never restricted.
+
+### An ally can open my chests. Can I stop that?
+
+Yes, without taking anything else away from them:
+
+```
+/overhaul claim access allies except add #minecraft:chests
+```
+
+Exceptions **reverse** the rule for whatever they name, so allies keep everything else.
+
+### TNT still blew up my claim.
+
+It should not — explosions take no blocks from a claimed chunk by default. Check
+`protectFromExplosions` in `multiplayer.json`, and check the chunk is actually claimed: a five-block
+blast near a chunk boundary reaches into the neighbouring chunks, which may not be.
+
+### Does the chunk loader keep working when I log off?
+
+Yes. It holds chunks through vanilla's own force-load mechanism, the one `/forceload` uses, so it
+survives a restart without any of Overhaul's code running. `/forceload query` will show you what is
+held.
+
 ### Why did quick-stack not put anything in my empty chest?
 
 Because that is the rule: a stack goes to a nearby container **that already holds that item**. An
@@ -155,6 +215,12 @@ enabled flag before doing anything, so a disabled module is genuinely inert. Two
 module and always apply — the moon override and the generated pack — but with the game rules at
 their defaults the moon reports exactly what vanilla would. The mapping of mixin to module is on
 **[Compatibility](Compatibility#other-mods-that-change-the-same-vanilla-behaviour)**.
+
+### Another protection mod already handles claims.
+
+Turn `claims.enabled` off in `multiplayer.json` and keep the chunk loaders, or turn the whole
+`multiplayer` module off. Overhaul's own vein mining fires the same block-break events a normal
+break does, so another mod's protection applies to every block in a vein either way.
 
 ### The textures look like placeholders.
 

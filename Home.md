@@ -1,7 +1,7 @@
 # Overhaul
 
 A modular Fabric mod for Minecraft **26.2**. Independent modules — **Tasty**, **Backpack**,
-**Magical**, **Mob** and **Inventory** — each of which can be switched off, and every item, recipe
+**Magical**, **Mob**, **Inventory** and **Multiplayer** — each of which can be switched off, and every item, recipe
 and number in them can be retuned from JSON without touching code.
 
 This wiki is the full reference. The [README](https://github.com/Nexiimil/Overhaul) is the short
@@ -16,17 +16,18 @@ version.
 | **[Getting Started](Getting-Started)** | Requirements, installing, what happens on first launch |
 | **[Configuration](Configuration)** | How the config system works, and the recipe format |
 | **[Config Reference](Config-Reference)** | Every option in every file, with its default |
-| **[Commands and Game Rules](Commands)** | `/overhaul difficulty`, `/overhaul moon`, and the two moon game rules |
+| **[Commands and Game Rules](Commands)** | `/overhaul claim`, `/overhaul difficulty`, `/overhaul moon`, and the two moon game rules |
 
 ## The modules
 
 | Module | Page | In one line |
 | --- | --- | --- |
-| 🍅 Tasty | **[Tasty Module](Tasty-Module)** | Four crops, seventeen items, and cooking that means something |
+| 🍅 Tasty | **[Tasty Module](Tasty-Module)** | Four crops, eighteen items, and cooking that means something |
 | 🎒 Backpack | **[Backpack Module](Backpack-Module)** | Six tiers of storage, with a reason not to carry six of them |
-| 📖 Magical | **[Magical Module](Magical-Module)** | Anvils without a wall; bookshelves you stock yourself |
+| 📖 Magical | **[Magical Module](Magical-Module)** | Anvils without a wall, two enchantments, bookshelves you stock |
 | 💀 Mob | **[Mob Module](Mob-Module)** | Factions that don't defuse themselves, and mobs with a shape |
 | 🧰 Inventory | **[Inventory Module](Inventory-Module)** | Quick-stacking, sorting, locked slots and a bin |
+| 🚩 Multiplayer | **[Multiplayer Module](Multiplayer-Module)** | Chunk claims on vanilla teams, and chunk loaders |
 
 Tasty is large enough to have its own sub-pages:
 

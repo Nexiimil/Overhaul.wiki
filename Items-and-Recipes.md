@@ -40,12 +40,28 @@ Every item Overhaul adds, with what it is worth and how to make it. Saturation i
 | **Tomato Sauce** | 4 | 0.5 | 16 | 2 Tomato + Chili Pepper + Bowl → 1. Returns the **bowl** |
 | **Jam** | 4 | 0.4 | 16 | 2 Sweet Berries + Sugar + Glass Bottle → 1. Returns the **bottle** |
 | **Honey Glazed Ham** | 10 | 1.0 | 16 | Cooked Porkchop + Honey Bottle + Sugar → 1 |
+| **Golden Baked Potato** | 7 | 1.0 | 16 | Baked Potato ringed with **8 Gold Nuggets** → 1 |
 
 Note that corn takes a different path depending on the heat: a furnace, smoker or campfire gives you
 **Cooked Corn**, but a blast furnace gives you **Popcorn**.
 
 **Flour and Dough are not edible.** They are crafting ingredients that still carry a flavour (both
 Grain, raw), so they still count as an ingredient in a meal.
+
+## Food given to items that already exist
+
+| Item | Nutrition | Sat. | What changed |
+| --- | --- | --- | --- |
+| **Glistering Melon Slice** | 4 | 9.6 | Edible at last. Still a brewing ingredient |
+
+Configured through `vanillaFoods` in `tasty.json`, which takes the same entry shape as any other
+food and works on any registered item.
+
+## Blocks
+
+| Block | Recipe | What it does |
+| --- | --- | --- |
+| **Chunk Loader** | An enchanting table's shape: eye of ender on top, **2 nether stars** either side of an obsidian centre, obsidian along the bottom | Keeps its own chunk loaded. From the [Multiplayer module](Multiplayer-Module) |
 
 ## Meals
 
@@ -106,7 +122,7 @@ overhaul:cheese                  overhaul:pasta
 overhaul:toast                   overhaul:tomato_sauce
 overhaul:jam                     overhaul:chocolate
 overhaul:fried_egg               overhaul:honey_glazed_ham
-overhaul:trail_mix
+overhaul:trail_mix               overhaul:golden_baked_potato
 
 overhaul:salad                   overhaul:stew
 overhaul:sandwich                overhaul:skewer
@@ -116,6 +132,8 @@ overhaul:backpack                overhaul:copper_backpack
 overhaul:iron_backpack           overhaul:gold_backpack
 overhaul:diamond_backpack        overhaul:netherite_backpack
 overhaul:backpack_upgrade_smithing_template
+
+overhaul:chunk_loader
 ```
 
 Blocks: `overhaul:tomato`, `overhaul:lettuce`, `overhaul:corn`, `overhaul:chili_pepper` (crops).

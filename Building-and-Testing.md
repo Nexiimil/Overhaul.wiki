@@ -66,16 +66,36 @@ The tests live in `src/gametest/` as a separate mod (`overhaul-test`). They curr
 | The bin | Binning destroys what was there, and clicking again hands the last item back |
 | Shulker box in hand | Right-clicking a held box opens it where it sits |
 | Enchanting lapis | The table keeps its lapis on close, and returns the item being enchanted |
+| Enchantments loaded | Both generated enchantments reach the registry, sit in the enchanting-table pool, and go on the right items |
+| Vein mine | A 27-block deposit goes entirely; a 40-block seam stops at 32 |
+| Bottling experience | A bottle costs **exactly 11** points, and the right inputs are consumed |
+| Thrown bottles | A thrown bottle gives back **exactly 10**, which is what makes the price mean anything |
+| Splitting a book | Sharpness comes off first, Unbreaking stays behind, three levels are charged |
+| Glistering melon | It is edible, at four hunger and richly saturating |
+| Golden baked potato | The recipe matches through the real recipe manager |
+| Dispenser feeding | A cow in front is fed and one already in love is not |
+| Villager leading | A held emerald sets the walk target, and putting it away clears it |
+| Added trades | The farmer trade is loaded **and** in the level 1 farmer pool |
+| Claims | Stranger, ally and member each get the right answer, and a tag exception reverses only what it names |
+| Banner claiming | Planting a real banner claims the chunk |
+| Explosions | A claimed cube survives a blast that flattens an identical one outside |
+| Chunk loader | Vanilla's own force-load set gains the chunk on place and loses it on break |
+| Chunk loader recipe | The enchanting-table shape matches |
+| Deleting a team | Its land is released |
+| `/team` is still op-only | The premise the team commands exist for |
+| Player-run teams | A source with **no permissions** creates a team, leads it, claims land and disbands it |
+| Invitations | Joining is refused without one, works with one, and the invitation is used up |
 | Moon | Bending the moon changes the phase and **does not** move the world clock |
 | Difficulty ceiling | Where inhabited time saturates is derived from vanilla's own maths, not assumed |
 
-Two more run against a **reopened save**, which is a restart in every way that matters to state
+Three more run against a **reopened save**, which is a restart in every way that matters to state
 meant to outlive one:
 
 | Test | What it asserts |
 | --- | --- |
 | Moon survives a restart | A rotated and a pinned moon both come back |
 | Bin survives a restart | The binned item is still recoverable |
+| Claims survive a restart | The chunk map **and** the team's settings come back — the two use different halves of the attachment API
 
 Screenshots land in `build/run/clientGameTest/screenshots/`.
 
@@ -85,12 +105,19 @@ skip even that.
 
 ### Why it was worth writing them
 
-Worth stating plainly: writing these found a real bug. The mod replaced `PackRepository.sources` with
-an immutable set, and the Fabric resource loader adds to that same field when the world creation
-screen opens — so creating a new singleplayer world crashed.
+Worth stating plainly: writing these has found real bugs twice.
+
+The first: the mod replaced `PackRepository.sources` with an immutable set, and the Fabric resource
+loader adds to that same field when the world creation screen opens — so creating a new singleplayer
+world crashed.
+
+The second: the explosion mixin returned a filtered list built with `Stream.toList()`, which is
+immutable. Vanilla **shuffles that list in place** before acting on it, so every explosion near a
+claim threw. It only shows up when something is actually filtered out, which means only inside a
+claim.
 
 Nothing in compiling the mod, starting a dedicated server, or opening a client to the title screen
-goes anywhere near that path.
+goes anywhere near either path.
 
 ---
 

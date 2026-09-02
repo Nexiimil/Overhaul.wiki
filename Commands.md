@@ -1,13 +1,96 @@
 # Commands and Game Rules
 
 Overhaul adds one command, `/overhaul`, and two game rules, `overhaul:fixed_moon_phase` and
-`overhaul:moon_phase_offset`, for reading and retuning the two derived numbers that drive hordes.
-The command requires **permission level 2** (gamemasters). All of them work with every Overhaul
-module switched off — local difficulty and the moon drive vanilla mob equipment and spawning too.
+`overhaul:moon_phase_offset`.
 
-Both of these exist because neither number is *stored*. There is no field to set and no way to reach
-a given state except by waiting for it, which is the difference between tuning the mob module in
-minutes and tuning it over several in-game months.
+The command has **two halves with different audiences**, and the permission sits on each half rather
+than on the root:
+
+| | Who | What |
+| --- | --- | --- |
+| **`/overhaul claim`** | Everyone | Land, teams and who may do what on them |
+| **`/overhaul difficulty`** and **`/overhaul moon`** | Gamemasters (level 2) | Reading and retuning the two derived numbers that drive hordes |
+
+The tuning half works with every Overhaul module switched off — local difficulty and the moon drive
+vanilla mob equipment and spawning too. Both exist because neither number is *stored*: there is no
+field to set and no way to reach a given state except by waiting for it, which is the difference
+between tuning the mob module in minutes and tuning it over several in-game months.
+
+`/overhaul claim` needs the [Multiplayer module](Multiplayer-Module) enabled.
+
+---
+
+## `/overhaul claim`
+
+Everything to do with land, from the [Multiplayer module](Multiplayer-Module). Open to all players —
+what gates each command is being a **team leader**, not holding operator permissions.
+
+### Land
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/overhaul claim` | Anyone | Who owns the chunk you are standing in, and how much that team holds here |
+| `/overhaul claim here` | A member allowed to claim | Claims this chunk for your team |
+| `/overhaul claim release` | A member allowed to claim | Gives this chunk back |
+| `/overhaul claim list` | Anyone on a team | Every chunk your team holds in this dimension |
+
+Planting a **banner** does the same as `here`. Breaking it does not release the chunk.
+
+### Teams
+
+| Command | Who | What it does |
+| --- | --- | --- |
+| `/overhaul claim team create <name>` | Anyone not on a team | Makes the team, joins you, puts you in charge |
+| `/overhaul claim team invite <player>` | Leader | Offers them a place |
+| `/overhaul claim team invites` | Anyone | What is waiting on you |
+| `/overhaul claim team join <team>` | Anyone invited | Accepts |
+| `/overhaul claim team leave` | Any member | Leaves. A leader must hand over or disband first |
+| `/overhaul claim team kick <member>` | Leader | Removes someone, online or not |
+| `/overhaul claim team transfer <player>` | Leader | Hands the team on to a teammate |
+| `/overhaul claim team disband <name>` | Leader | Closes it down and **releases all its land** |
+
+Team names take letters, digits, underscores and hyphens, up to 24 characters.
+
+`disband` wants the name typed out, because it gives up every chunk the team holds in every
+dimension at once and that is not something to do by pressing up-enter on the wrong command.
+
+### Settings
+
+All leader-only. An operator counts as leader of whatever team they are on, so a team whose leader
+has left for good is never stuck.
+
+| Command | What it sets |
+| --- | --- |
+| `/overhaul claim settings` | Shows all of it, including who leads |
+| `/overhaul claim claiming anyone` | Any member may claim land |
+| `/overhaul claim claiming leader` | Only the leader may claim |
+| `/overhaul claim ally add <team>` | Treat a team as guests rather than strangers |
+| `/overhaul claim ally remove <team>` | Stop doing that |
+| `/overhaul claim access <outsiders\|allies> build <true\|false>` | Whether they may place and break |
+| `/overhaul claim access <outsiders\|allies> interact <true\|false>` | Whether they may use blocks |
+| `/overhaul claim access <outsiders\|allies> except add <id>` | Reverse the interact rule for one thing |
+| `/overhaul claim access <outsiders\|allies> except remove <id>` | Stop reversing it |
+
+An exception takes a block id, an entity type id, or a `#tag`.
+
+### Operators
+
+| Command | Level | What it does |
+| --- | --- | --- |
+| `/overhaul claim leader <team> <player>` | 2 | Names a team's leader |
+
+This is the recovery tool for a team whose leader has gone, and the only way to give a team made
+with vanilla `/team` a leader at all.
+
+### Why these exist rather than `/team`
+
+Vanilla's `/team` is gated at gamemaster level **on its root literal**, so every subcommand
+inherits it — including simply joining one. Without these wrappers an operator would have to run a
+command for every player joining every team, forever.
+
+They drive the **same scoreboard teams**, so there is still exactly one idea of who is with whom.
+`/team` keeps its operator requirement for everything else, which matters: it can also delete other
+people's teams, and doing that now takes their land with it.
 
 ---
 

@@ -7,12 +7,17 @@ Everything lives in `config/overhaul/`, written on first launch.
 | `overhaul.json` | Which modules are enabled |
 | `tasty.json` | Foods, crops, meals and the flavour family table |
 | `backpack.json` | Backpack tiers, sizes and the upgrade ladder |
-| `magical.json` | Anvil repair rules and bookshelf behaviour |
-| `mob.json` | Mob teams and per-mob tuning |
+| `magical.json` | Anvil rules, the two enchantments, bookshelf behaviour |
+| `mob.json` | Mob teams, per-mob tuning, dispensers and villager trades |
 | `inventory.json` | Quick-stacking, sorting, locked slots, the bin and shulker boxes |
 | `inventory-client.json` | Client-side only: which way the sort buttons are set |
+| `multiplayer.json` | What a new team allows, and the limits over all of them |
 
 For the full list of keys and defaults, see **[Config Reference](Config-Reference)**.
+
+**Claims are the exception.** Who owns a chunk, who leads a team and what that team allows live in
+the world rather than in a file, and are set in game with `/overhaul claim`. `multiplayer.json` only
+holds what a team starts out with and the limits an operator sets over all of them.
 
 ---
 

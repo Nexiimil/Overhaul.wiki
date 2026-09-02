@@ -11,9 +11,10 @@ src/main/java/com/overhaul/
   core/            module lifecycle, config loading, the generated data pack
   module/tasty/    food, crops, meals
   module/backpack/ backpacks and the upgrade template
-  module/magical/  anvil rules and bookshelf storage
-  module/mob/      teams and mob tuning
+  module/magical/  anvil rules, the two enchantments, bookshelf storage
+  module/mob/      teams, mob tuning, dispensers and villagers
   module/inventory/ quick-stacking, sorting, locked slots, the bin
+  module/multiplayer/ chunk claims, team settings, chunk loaders
   mixin/           the vanilla hooks the modules and the core need
 src/client/java/   client-only: the keybinds, the container buttons and the lock marks
 src/gametest/java/ the client gametest mod
@@ -73,15 +74,22 @@ applying unconditionally.
 
 | Mixin | Target | Why |
 | --- | --- | --- |
-| `AnvilMenuMixin` | `AnvilMenu` | Lift the cost cap, drop the prior-work penalty, add the enchantment surcharge |
+| `AnvilMenuMixin` | `AnvilMenu` | Lift the cost cap, drop the prior-work penalty, add the enchantment surcharge, and the two added anvil jobs |
 | `MobTargetMixin` | `Mob` | Refuse a teammate as a target |
 | `MobGoalAccess` | `Mob` | Accessor for goal manipulation |
 | `AbstractSkeletonMixin` | `AbstractSkeleton` | Bow range and arrow spread |
 | `CreeperMixin` | `Creeper` | Hand the creeper an effect just before it detonates |
 | `EndermanTakeBlockGoalMixin` | `EndermanTakeBlockGoal` | Widen what an enderman may carry |
+| `EndermanShroudMixin` | `EnderMan` | Make Shrouded do what a carved pumpkin does |
+| `ThrownExperienceBottleMixin` | `ThrownExperienceBottle` | Give every bottle the same known payout |
+| `DispenserBlockMixin` | `DispenserBlock` | Feed before dispensing |
+| `VillagerMixin` | `Villager` | Follow a held emerald, after the brain has decided |
 | `EnchantingTableBlockMixin` | `EnchantingTableBlock` | Only count a stocked bookshelf |
 | `EnchantmentMenuMixin` | `EnchantmentMenu` | Keep the lapis in the table when the screen closes |
 | `EnvironmentAttributeSystemMixin` | `EnvironmentAttributeSystem` | Report a pinned or rotated moon phase in place of the real one |
+| `BlockItemMixin` | `BlockItem` | Notice that a banner was actually planted |
+| `ServerExplosionMixin` | `ServerExplosion` | Take claimed chunks out of an explosion's block list |
+| `ServerScoreboardMixin` | `ServerScoreboard` | Release a team's land when the team is deleted |
 | `PackRepositoryMixin` | `PackRepository` | Insert the generated pack |
 
 And `src/client/resources/overhaul.client.mixins.json`, which holds one accessor:
@@ -168,3 +176,42 @@ still override the block the usual way.
 ---
 
 See **[Building and Testing](Building-and-Testing)** for the null-analysis setup and the gametests.
+
+### Claims are built on vanilla teams
+
+A server that wants claims already has some notion of who is with whom — scoreboard teams, behind
+name colours and friendly fire — and a second one would immediately disagree with the first. Using
+the vanilla teams means there is exactly one answer to the question.
+
+The costs are real and were accepted deliberately. Teams have **no owner**, so leadership had to be
+recorded separately and named explicitly. And vanilla can delete a team out from under its claims,
+so `ServerScoreboard.onTeamRemoved` is hooked to release the land rather than leave it locked to a
+name that no longer refers to anything.
+
+### Claims are one map on the level, not a flag per chunk
+
+A claim has to be answerable for a chunk that is **not loaded**: to stop a second team taking it, to
+list what a team holds, and to name the owner of the chunk you are walking towards. A chunk
+attachment can only answer for chunks already in memory.
+
+The cost is a hash lookup on every block break, which is the same order as the block lookup that
+prompted it.
+
+### Chunk loaders track loaders, not chunks
+
+Two loaders a few blocks apart hold many of the same chunks. Counting chunks would release a shared
+one the moment either loader came down, so the module keeps the list of **loaders** and recomputes
+the union each time one appears or disappears — which happens twice in the life of a loader.
+
+Placement and removal are hooked on the block's own callbacks rather than on player events, so
+`/setblock`-ing one away releases its chunks too.
+
+### Enchantments are data pack files, not registrations
+
+Enchantments have been pure data since 1.21. Emitting them into the generated pack rather than
+registering them in code is what lets the config switch one off, retune its weight and cost, or keep
+it out of the enchanting table, with no support needed for any of that — and it means a pack author
+can override either file the way they would override a vanilla enchantment.
+
+Neither carries a vanilla `effects` block, because neither does anything vanilla can express. Both
+are inert data whose behaviour lives in Java.

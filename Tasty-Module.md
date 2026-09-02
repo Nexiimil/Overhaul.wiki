@@ -2,7 +2,7 @@
 
 `config/overhaul/tasty.json` · module id `tasty`
 
-Four crops, seventeen items, and six meals built on a rule you can learn in one sitting.
+Four crops, eighteen items, and six meals built on a rule you can learn in one sitting.
 
 The idea is that **eating plain food just feeds you**. Effects only ever come from meals, which is
 what makes cooking worth the trouble rather than an optional flourish — and what a meal does to you
@@ -40,11 +40,33 @@ wants full control over drops can still override the block the usual way.
 
 ## Foods
 
-Seventeen items, from raw produce through to a Honey Glazed Ham. Full table with recipes on
+Eighteen items, from raw produce through to a Golden Baked Potato. Full table with recipes on
 **[Items and Recipes](Items-and-Recipes)**.
 
 Two of them — **Flour** and **Dough** — are not edible. They are crafting ingredients that still
 carry a flavour, so they still count in a meal.
+
+## Retuning food that already exists
+
+`vanillaFoods` applies the **same food entry** to items that are already in the game, keyed by item
+id. It is how this module makes something edible that was not, retunes something that was, or takes
+food away from an item entirely by setting `edible` to `false`.
+
+It works on **any registered item**, so a pack can point it at a modded one.
+
+Shipped with one entry:
+
+| Item | Nutrition | Saturation | Why |
+| --- | --- | --- | --- |
+| **Glistering Melon Slice** | 4 | 9.6 | It is a melon slice and eight gold nuggets and has never been edible |
+
+Gold makes a food *rich* rather than filling, the same way it does for a golden carrot: four hunger,
+but a lot of saturation behind it. It remains a brewing ingredient — this only means the leftovers
+are worth something.
+
+Default components are rewritten at registry load rather than patched onto individual stacks, so
+every glistering melon slice in the world is edible, including ones that have been sitting in a
+chest since before the module was installed.
 
 ## Meals
 
@@ -75,6 +97,7 @@ of what the file contains:
 | Section | What it holds |
 | --- | --- |
 | `foods` | Every edible or ingredient item, keyed by item path |
+| `vanillaFoods` | Food data applied to items that already exist, keyed by item id |
 | `crops` | Every crop block and its seed |
 | `meals` | Every composite dish and its rules |
 | `flavours` | The eleven families and their signature effect |

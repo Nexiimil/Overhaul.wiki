@@ -14,6 +14,7 @@
 - [📖 Magical](Magical-Module)
 - [💀 Mob](Mob-Module)
 - [🧰 Inventory](Inventory-Module)
+- [🚩 Multiplayer](Multiplayer-Module)
 
 **Authors**
 - [Compatibility](Compatibility)

@@ -117,3 +117,20 @@ tooltips.
 Config lives server-side in `config/overhaul/` — a client joining a server uses the server's values
 for anything the server decides. The one exception is `inventory-client.json`, which holds which way
 that player's sort buttons are set and stays with the client.
+
+## Other claim and protection mods
+
+Overhaul's claims are ordinary listeners on the Fabric block-break, block-use and entity-interact
+events, plus one mixin that filters an explosion's block list. They stack with another protection
+mod rather than fighting it: whichever says no first wins.
+
+If you already run a claim system, turn `claims.enabled` off in `multiplayer.json` and keep the
+chunk loaders, or switch the whole `multiplayer` module off.
+
+Two things worth knowing either way:
+
+- **Vein mining fires the same events a normal break does**, once per block, so another mod's
+  protection applies to every block in a vein rather than only the one that was clicked.
+- **Claims use vanilla scoreboard teams.** Anything else that reads `/team` sees the same teams, and
+  anything that *writes* them — including another mod deleting one — releases the land, because
+  deletion is hooked at the scoreboard rather than at the command.

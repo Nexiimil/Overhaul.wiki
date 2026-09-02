@@ -51,7 +51,8 @@ before you go looking for tomatoes. See **[Configuration](Configuration)** for w
     "backpack": true,
     "magical": true,
     "mob": true,
-    "inventory": true
+    "inventory": true,
+    "multiplayer": true
   },
   "rewriteConfigsOnLoad": true
 }
@@ -68,6 +69,7 @@ inert rather than merely quiet.
 | --- | --- |
 | Foods, crops, meals | Creative tab: **Food and Drinks** |
 | Backpacks, upgrade template | Creative tab: **Tools and Utilities** |
+| Chunk loader | Creative tab: **Functional Blocks** |
 | Backpack keybind | **B**, rebindable under a category named *Overhaul* |
 | Quick-stack keybind | **V**, same category |
 | Lock hovered slot keybind | **L**, same category |
@@ -80,7 +82,10 @@ inert rather than merely quiet.
 - **Backpack** — leather, string and a chest gets you the first bag. The tiers above it need an
   upgrade template out of a loot chest. See **[Backpack Module](Backpack-Module)**.
 - **Magical** — repair something well-enchanted at an anvil that used to say *Too Expensive!*, and
-  right-click books into a bookshelf. See **[Magical Module](Magical-Module)**.
+  right-click books into a bookshelf. Then put a water bottle and lapis in that same anvil. See
+  **[Magical Module](Magical-Module)**.
 - **Mob** — go and get in a fight after dark. See **[Mob Module](Mob-Module)**.
 - **Inventory** — stand near a chest that already holds cobblestone and press **V**. See
   **[Inventory Module](Inventory-Module)**.
+- **Multiplayer** — `/overhaul claim team create <name>`, then plant a banner. See
+  **[Multiplayer Module](Multiplayer-Module)**.
