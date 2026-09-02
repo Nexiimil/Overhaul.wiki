@@ -206,6 +206,29 @@ Placing and breaking are hooked on the block itself rather than on player events
 immovable by pistons** — a chunk hold that could be pushed around would be a chunk hold anyone with
 a sticky piston could move.
 
+### What it does not do
+
+A loaded chunk is not an inhabited one. Two things follow from that, and both are worth knowing
+before you allow loaders on a server.
+
+**It does not raise local difficulty.** Inhabited time is incremented in
+`ServerChunkCache.tickSpawningChunk`, and that only ever runs on chunks from
+`ChunkMap.collectSpawningChunks` — which filters every candidate on whether a **non-spectating
+player is within 128 blocks**. Force-loading puts a chunk in the *ticking* sets, not in that list, so
+a loader parked in the wilderness accrues no inhabited time however long it runs.
+
+That matters for [hordes](Mob-Module#hordes), which gate on local difficulty. You cannot farm the
+threshold with chunk loaders; the place that eventually comes looking is still the place you
+actually live.
+
+**It does not spawn mobs.** Natural spawning runs off that same player-filtered list, so a held
+chunk with nobody near it spawns no hostiles. This is ordinary `/forceload` behaviour and the loader
+inherits it exactly.
+
+What a loader *does* keep running is block ticking — furnaces, crops, brewing, machines — which
+takes a different path (`ChunkMap.forEachBlockTickingChunk`) and is not gated on players at all.
+That is the whole point of the block.
+
 ---
 
 ## Options
