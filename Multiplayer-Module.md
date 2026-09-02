@@ -79,6 +79,28 @@ Exceptions take an **item or block id**, an **entity type id**, or a **`#tag`**.
 whole family at once, which is usually what is meant — `#minecraft:doors` rather than every wood
 type separately — and it is what makes a modded door behave like a door with nothing configured.
 
+### Pistons
+
+A piston only moves blocks **within one claim**.
+
+A piston has no owner to ask about — by the time it fires there is only a redstone pulse — so the
+rule is about the two ends instead: every block it would move or destroy has to belong to whoever
+owns the chunk the piston is standing in. A piston built outside a claim therefore cannot reach into
+one, which is the oldest way there is of getting through a wall you are not allowed to break.
+
+It is symmetric on purpose, so a claim cannot push blocks out into a neighbour's land either. The
+cost is that a piston on the boundary of your own claim will not push a block out into unclaimed
+ground.
+
+### Fire
+
+Fire does not spread to blocks inside a claim, and does not burn them away.
+
+Fire already placed still burns and still goes out; what stops is the spreading. A campfire, a
+fireplace and a lit nether portal all behave, while a fire started next door stays next door.
+
+Turn it off with `preventFireSpread`.
+
 ### Explosions
 
 An explosion takes **nothing** from a claimed chunk.
@@ -90,6 +112,17 @@ creeper walked into a claim on purpose is exactly as effective as a lit fuse.
 
 Entities caught in the blast are left alone. A claim is about the land; an explosion that still
 hurt was the point of standing near it.
+
+### What a claim does not stop
+
+Claims answer for players, explosions, pistons and fire. Two things are deliberately still open, and
+both are worth knowing before you rely on a claim:
+
+- **Fluids.** Lava or water poured just outside a claim still flows into it.
+- **Mob griefing other than explosions.** Ravagers and villager farming ignore claims. So do
+  **endermen** — and with the [Mob module](Mob-Module#endermen) on they take the solid bulk out of
+  builds by design, claimed or not. Stairs, glass and fences are safe from them; stone walls are
+  not.
 
 ### Knowing where you are
 
@@ -244,6 +277,8 @@ That is the whole point of the block.
 | `creativeBypasses` | `true` | Creative mode ignores claims |
 | `protectFromExplosions` | `true` | Explosions take no blocks from a claim |
 | `protectEntities` | `true` | Item frames, armour stands, paintings and minecarts follow the claim's rules |
+| `protectFromPistons` | `true` | A piston only moves blocks within one claim |
+| `preventFireSpread` | `true` | Fire does not spread to, or burn away, blocks in a claim |
 | `announceOnEnter` | `true` | Name the owner on the action bar at a boundary |
 | `playersMayCreateTeams` | `true` | `/overhaul claim team` is available to players |
 | `maxTeamSize` | `0` | Most members one player-made team may have. `0` for no limit |

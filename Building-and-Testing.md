@@ -79,6 +79,9 @@ The tests live in `src/gametest/` as a separate mod (`overhaul-test`). They curr
 | Claims | Stranger, ally and member each get the right answer, and a tag exception reverses only what it names |
 | Banner claiming | Planting a real banner claims the chunk |
 | Explosions | A claimed cube survives a blast that flattens an identical one outside |
+| Pistons | One outside a claim cannot push in; one wholly inside still works |
+| Fire | Claimed blocks are safe, unclaimed ones are not |
+| Endermen | Solid blocks yes; stairs, glass, fences, ladders and block entities no |
 | Chunk loader | Vanilla's own force-load set gains the chunk on place and loses it on break |
 | Chunk loader recipe | The enchanting-table shape matches |
 | Deleting a team | Its land is released |

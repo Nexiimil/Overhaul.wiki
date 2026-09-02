@@ -246,14 +246,24 @@ minecraft:instant_damage    minecraft:darkness
 
 ## Endermen
 
-Endermen pick up **anything that renders as a full solid block**, plus stairs, slabs, glass, walls
-and fences. They will rearrange your builds.
+Endermen pick up **anything that renders as a full solid block**. They will rearrange your builds,
+and that is the point: a base becomes something you maintain rather than something you finish.
+
+**Stairs, slabs, glass, walls, fences and ladders are safe.** That is a deliberate line rather than
+an accident of which tags vanilla happens to use. A missing block of stone from a wall reads as
+weathering and gets patched on the next pass; a missing stair from a roof or a single pane out of a
+window reads as broken. Taking the solid bulk is enough damage to make maintenance a thing you do,
+without making detail something you regret building.
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | `carryAnySolidBlock` | `true` | Lets an enderman pick up anything that renders as a full solid block |
-| `carryPartialBlocks` | `true` | Also anything in the `stairs`, `slabs`, `impermeable` (glass), `walls` and `fences` block tags, which are not solid blocks |
+| `carryPartialBlocks` | `false` | Also anything in the `stairs`, `slabs`, `impermeable` (glass), `walls` and `fences` block tags, which are not solid blocks |
 | `blocked` | see below | Never picked up, whatever the rules above say |
+
+> **Claims do not stop them.** If the [Multiplayer module](Multiplayer-Module) is on, an enderman
+> will still take blocks out of a claimed build. That is intentional — see
+> [what a claim does not stop](Multiplayer-Module#what-a-claim-does-not-stop).
 
 They never take anything with a **block entity**, anything **unbreakable**, or anything on the
 blocklist.

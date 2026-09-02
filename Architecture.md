@@ -89,6 +89,8 @@ applying unconditionally.
 | `EnvironmentAttributeSystemMixin` | `EnvironmentAttributeSystem` | Report a pinned or rotated moon phase in place of the real one |
 | `BlockItemMixin` | `BlockItem` | Notice that a banner was actually planted |
 | `ServerExplosionMixin` | `ServerExplosion` | Take claimed chunks out of an explosion's block list |
+| `PistonStructureResolverMixin` | `PistonStructureResolver` | Refuse a push that straddles two different claims |
+| `FireBlockMixin` | `FireBlock` | Keep fire from spreading to or burning claimed blocks |
 | `ServerScoreboardMixin` | `ServerScoreboard` | Release a team's land when the team is deleted |
 | `PackRepositoryMixin` | `PackRepository` | Insert the generated pack |
 

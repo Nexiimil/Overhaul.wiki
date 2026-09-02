@@ -13,6 +13,15 @@ Overhaul is `environment: "*"` — the same jar works on a client and on a dedic
 required on both: the server owns the config and the generated data pack, and the client needs it
 for the backpack and inventory keybinds, the container buttons and the meal tooltips.
 
+### Version numbers
+
+Overhaul versions are **`<minecraft version>.<major>.<minor>`**, so `26.2.0.1` is the first minor
+release for Minecraft 26.2. A build for a different Minecraft version keeps its own line —
+`1.16.1.0.1` would be the same release on 1.16.1.
+
+The Minecraft version a jar is for is therefore always the front of its own version number, which is
+the whole reason for the scheme: you never have to check which build you downloaded.
+
 ## Installing
 
 1. Install Fabric Loader for 26.2.

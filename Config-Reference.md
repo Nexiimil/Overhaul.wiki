@@ -342,7 +342,7 @@ A faction that comes looking for a player on a bad night. Requires `teams.enable
 | --- | --- | --- | --- |
 | `enabled` | boolean | `true` | |
 | `carryAnySolidBlock` | boolean | `true` | Anything that renders as a full solid block |
-| `carryPartialBlocks` | boolean | `true` | Stairs, slabs, glass, walls and fences |
+| `carryPartialBlocks` | boolean | `false` | Stairs, slabs, glass, walls and fences |
 | `blocked` | list of string | 11 blocks | Never picked up |
 
 ### `spiders`
@@ -473,6 +473,8 @@ shape of the system around it.
 | `creativeBypasses` | boolean | `true` | Creative mode ignores claims |
 | `protectFromExplosions` | boolean | `true` | Explosions take no blocks from a claimed chunk |
 | `protectEntities` | boolean | `true` | Item frames, armour stands, paintings and minecarts follow the claim's rules |
+| `protectFromPistons` | boolean | `true` | A piston only moves blocks whose chunk has the same owner as the piston's own |
+| `preventFireSpread` | boolean | `true` | Fire does not spread to, or burn away, blocks in a claimed chunk |
 | `announceOnEnter` | boolean | `true` | Name the owner on the action bar when a boundary is crossed |
 | `playersMayCreateTeams` | boolean | `true` | `/overhaul claim team` is available to players |
 | `maxTeamSize` | int | `0` | Most members one player-made team may have. `0` for no limit |
