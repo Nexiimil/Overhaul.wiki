@@ -69,32 +69,47 @@ serialiser to validate.
 ## Other mods that change the same vanilla behaviour
 
 Overhaul touches vanilla through mixins in a small number of places. Another mod changing the same
-thing may conflict:
+thing may conflict. This is the complete list — the module column is the one that matters, because
+**turning that module off in `overhaul.json` is a complete fix** for a conflict on its row: the
+mixin is still woven in, but it returns immediately.
 
-| Overhaul changes | Where |
-| --- | --- |
-| Anvil cost cap and prior-work penalty | `AnvilMenu` |
-| Mob targeting | `Mob` |
-| Skeleton bow range and arrow spread | `AbstractSkeleton` |
-| Creeper explosion | `Creeper` |
-| Enderman block picking | `EndermanTakeBlockGoal` |
-| Enchanting table power from bookshelves | `EnchantingTableBlock` |
-| Keeping the lapis in the enchanting table | `EnchantmentMenu` |
-| Container screen panel position and hovered slot (read-only accessor) | `AbstractContainerScreen` |
-| The reported moon phase | `EnvironmentAttributeSystem` |
-| Pack repository sources | `PackRepository` |
-
-Most of those hooks check whether their module is enabled before doing anything, so **turning the
-relevant module off in `overhaul.json` is a complete fix** for a conflict there — the mixin is still
-woven in, but it returns immediately.
+| Overhaul changes | Where | Module |
+| --- | --- | --- |
+| Anvil cost cap and prior-work penalty | `AnvilMenu` | `magical` |
+| Keeping the lapis in the enchanting table | `EnchantmentMenu` | `magical` |
+| Enchanting table power from bookshelves | `EnchantingTableBlock` | `magical` |
+| Experience bottle payout | `ThrownExperienceBottle` | `magical` |
+| Seeing through an enderman's stare (Shrouded) | `EnderMan` | `magical` |
+| Mob targeting | `Mob` | `mob` |
+| Mob goal and target lists (read-only accessor) | `Mob` | `mob` |
+| Skeleton bow range and arrow spread | `AbstractSkeleton` | `mob` |
+| Creeper explosion | `Creeper` | `mob` |
+| Enderman block picking | `EndermanTakeBlockGoal` | `mob` |
+| Dispensers feeding animals | `DispenserBlock` | `mob` |
+| Villagers following an emerald | `Villager` | `mob` |
+| Explosions sparing claimed chunks | `ServerExplosion` | `multiplayer` |
+| Pistons reaching into a claim | `PistonStructureResolver` | `multiplayer` |
+| Fire spreading into or burning a claim | `FireBlock` | `multiplayer` |
+| Noticing a banner was planted, to claim the chunk | `BlockItem` | `multiplayer` |
+| Releasing a team's land when the team is deleted | `ServerScoreboard` | `multiplayer` |
+| Container screen panel position and hovered slot (read-only accessor) | `AbstractContainerScreen` | `inventory` |
+| The reported moon phase | `EnvironmentAttributeSystem` | *always* |
+| Pack repository sources | `PackRepository` | *always* |
 
 The last two belong to no module and **always apply**. The moon override reports whatever
 `overhaul:fixed_moon_phase` and `overhaul:moon_phase_offset` say, and with both at their defaults
 that is the phase vanilla would have reported anyway; the pack repository insert is what mounts the
 generated pack, which every other module's recipes ride on. Neither has a module toggle to turn off.
 
-The `AbstractContainerScreen` entry is an **accessor**, not an injection: it exposes fields vanilla
-already declares for its own subclasses, and changes nothing about how a screen draws or behaves.
+Two entries are **accessors** rather than injections — the `AbstractContainerScreen` one and the
+`Mob` goal lists. They expose fields vanilla already declares for its own subclasses and change
+nothing about how it behaves; the goal accessor is how the mob module adds behaviour to vanilla
+mobs, leaving the existing goals in place to compete with the new one on priority.
+
+The five `multiplayer` rows are the claim rules. Three of them — the explosion, the piston and the
+fire — are about a change to the world that **no player is behind**, which is why they are mixins at
+all: the ordinary block-break and block-use events have somebody to ask about, and these do not. The
+other two hang off a player planting a banner and off `/team remove`.
 
 ## Other inventory and sorting mods
 
@@ -121,8 +136,9 @@ that player's sort buttons are set and stays with the client.
 ## Other claim and protection mods
 
 Overhaul's claims are ordinary listeners on the Fabric block-break, block-use and entity-interact
-events, plus one mixin that filters an explosion's block list. They stack with another protection
-mod rather than fighting it: whichever says no first wins.
+events, plus three mixins for the changes no player is behind — an explosion's block list, a
+piston's push, and fire spreading or burning something away. They stack with another protection mod
+rather than fighting it: whichever says no first wins.
 
 If you already run a claim system, turn `claims.enabled` off in `multiplayer.json` and keep the
 chunk loaders, or switch the whole `multiplayer` module off.
